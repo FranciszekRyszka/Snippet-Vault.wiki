@@ -1,0 +1,1 @@
+[SnipVault](https://github.com/FranciszekRyszka/Snippet-Vault) · [Releases](https://github.com/FranciszekRyszka/Snippet-Vault/releases) · [Issues](https://github.com/FranciszekRyszka/Snippet-Vault/issues)

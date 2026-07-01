@@ -1,0 +1,50 @@
+# Installation
+
+SnipVault can be installed as a **native desktop app**, or run as a **web app**. For most people, the desktop app is the way to go.
+
+## Desktop app (recommended)
+
+Download the installer for your platform from the [**Releases page**](https://github.com/FranciszekRyszka/Snippet-Vault/releases).
+
+| Platform | File | Notes |
+| --- | --- | --- |
+| **Windows** | `SnipVault_<version>_x64-setup.exe` | Wizard-style installer (NSIS) |
+| **Windows** | `SnipVault_<version>_x64_en-US.msi` | MSI — good for managed/enterprise deployment |
+| **macOS (Apple Silicon)** | `SnipVault_<version>_aarch64.dmg` | M1/M2/M3 Macs |
+| **macOS (Intel)** | `SnipVault_<version>_x64.dmg` | Intel Macs |
+| **Linux** | `.deb` / `.AppImage` / `.rpm` | Built via self-hosted CI (see [[Continuous Integration]]) |
+
+### ⚠️ Unsigned builds — first-launch warnings
+
+The published binaries are **not code-signed**, so your OS will warn you the first time you open the app. This is expected; the app is safe to run.
+
+- **Windows** — SmartScreen shows *"Windows protected your PC / unknown publisher."*
+  Click **More info → Run anyway**.
+
+- **macOS** — Gatekeeper shows *"SnipVault can't be opened because it is from an unidentified developer"* or *"…is damaged."*
+  Fix by either:
+  - **Right-click** the app in Applications → **Open** → **Open**, or
+  - Run once in Terminal:
+    ```bash
+    xattr -cr /Applications/SnipVault.app
+    ```
+
+Signing requires paid certificates (Apple Developer Program; a Windows OV/EV certificate). See [[Continuous Integration]] for where signing would slot into the pipeline.
+
+## Web app
+
+Run SnipVault as a local Next.js server instead of installing it. This requires [Node.js](https://nodejs.org/) 22+ and [pnpm](https://pnpm.io/):
+
+```bash
+pnpm install
+pnpm build
+pnpm start
+```
+
+Then open http://localhost:3000. Data is stored in `./data/snippets.db`.
+
+For development mode with hot reload, see **[[Development Setup]]**.
+
+## Where is my data?
+
+Your snippets never leave your machine. See **[[Data Storage]]** for exact locations per platform and how to back them up.

@@ -1,0 +1,48 @@
+# SnipVault Wiki
+
+**SnipVault** is a snippet & prompt library that runs both as a **web app** and a **native cross-platform desktop app** (Windows, macOS, Linux). Save, organize, search, and syntax-highlight your code snippets and prompts, backed by a fast local SQLite database.
+
+> Built with **Next.js 16** · **React 19** · **Tauri 2** · **shadcn/ui** · **Tailwind CSS**
+
+---
+
+## Documentation
+
+| Page | What's inside |
+| --- | --- |
+| **[[Installation]]** | Download and install the desktop app; run the web app |
+| **[[User Guide]]** | Using the app — snippets, tags, search, themes |
+| **[[Development Setup]]** | Prerequisites and running the project locally |
+| **[[Building and Packaging]]** | Building the web app and desktop installers |
+| **[[Architecture]]** | How the dual web/desktop design works, project structure |
+| **[[Data Storage]]** | Where data lives, the database schema |
+| **[[API and Commands]]** | REST API routes and Tauri commands reference |
+| **[[Continuous Integration]]** | GitHub Actions and self-hosted GitLab/Jenkins pipelines |
+| **[[Troubleshooting]]** | Common issues and fixes |
+| **[[Contributing]]** | Conventions for contributing changes |
+
+---
+
+## What it does
+
+- 📝 Create, edit, and delete snippets/prompts
+- 🎨 Syntax highlighting for 35 languages (via highlight.js)
+- 🏷️ Tag your snippets, with **tag autocomplete** as you type
+- 🔎 Search by title/description, tags, or all fields; filter by language or tag
+- 🌗 Light / dark theme (follows your system by default)
+- ⚡ Fast local **SQLite** storage — no account, no cloud, fully offline
+- 🖥️ One codebase, two runtimes: a Next.js web server **or** a native Tauri desktop app
+
+## Two ways to run
+
+SnipVault ships as a single frontend that adapts to where it runs:
+
+- **Web app** — a Next.js server with REST API routes, storing data in `./data/snippets.db` via `better-sqlite3`.
+- **Desktop app** — a Tauri shell where the same UI calls Rust commands, storing data in your OS's local data directory via `rusqlite`.
+
+See **[[Architecture]]** for how this dual-runtime design works.
+
+## Quick links
+
+- **Latest release & installers:** https://github.com/FranciszekRyszka/Snippet-Vault/releases
+- **Source:** https://github.com/FranciszekRyszka/Snippet-Vault

@@ -1,0 +1,110 @@
+# API and Commands
+
+The frontend calls one of two backends depending on runtime (see [[Architecture]]). Both expose the same four operations over the same `Snippet` model.
+
+## The `Snippet` model
+
+```ts
+type Snippet = {
+  id: number;
+  title: string;
+  description: string;
+  code: string;
+  language: string;
+  tags: string[];
+  created_at: string;   // "YYYY-MM-DD HH:MM:SS" (UTC)
+  updated_at: string;
+};
+```
+
+Create/update inputs:
+
+```ts
+type CreateSnippetInput = {
+  title: string;
+  description?: string;
+  code: string;
+  language: string;
+  tags?: string[];
+};
+// UpdateSnippetInput has the same shape.
+```
+
+## Validation rules (both backends)
+
+- `title`, `code`, `language` are **required**.
+- `title` ≤ **255** characters.
+- `language` must be one of the recognized language values (below).
+- `tags` are lowercased, trimmed, emptied-filtered, and capped at **20**.
+
+---
+
+## Web: REST API
+
+Base path: `/api/snippets`
+
+| Method | Path | Body | Returns |
+| --- | --- | --- | --- |
+| `GET` | `/api/snippets` | — | `Snippet[]` |
+| `POST` | `/api/snippets` | `CreateSnippetInput` | `201` + `Snippet` |
+| `PUT` | `/api/snippets/:id` | `UpdateSnippetInput` | `Snippet` (or `404`) |
+| `DELETE` | `/api/snippets/:id` | — | `{ success: true }` (or `404`) |
+
+### `GET` query parameters
+
+| Param | Values | Meaning |
+| --- | --- | --- |
+| `search` | any text | Substring match (case-insensitive) |
+| `searchMode` | `all` (default), `title`, `tags` | Which fields `search` applies to |
+| `language` | a language value | Filter to one language |
+| `tag` | a tag | Filter to snippets containing that tag |
+
+Results are ordered **newest first** (`created_at DESC`).
+
+**Examples**
+
+```bash
+# All snippets
+curl http://localhost:3000/api/snippets
+
+# Search titles/descriptions for "auth"
+curl "http://localhost:3000/api/snippets?search=auth&searchMode=title"
+
+# Filter by language and tag
+curl "http://localhost:3000/api/snippets?language=python&tag=cli"
+
+# Create
+curl -X POST http://localhost:3000/api/snippets \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Hello","code":"print(1)","language":"python","tags":["demo"]}'
+```
+
+Error responses use `{ "error": "…" }` with `400` (validation), `404` (not found), or `500`.
+
+---
+
+## Desktop: Tauri commands
+
+Invoked from the frontend via `@tauri-apps/api/core`'s `invoke(...)`. Defined in `src-tauri/src/lib.rs`.
+
+| Command | Arguments | Returns |
+| --- | --- | --- |
+| `get_snippets` | `search?`, `language?`, `tag?`, `searchMode?` | `Snippet[]` |
+| `create_snippet` | `input: CreateSnippetInput` | `Snippet` |
+| `update_snippet` | `id: number`, `input: UpdateSnippetInput` | `Snippet \| null` |
+| `delete_snippet` | `id: number` | `boolean` |
+
+```ts
+import { invoke } from "@tauri-apps/api/core";
+const snippets = await invoke("get_snippets", {
+  search: "auth", language: null, tag: null, searchMode: "all",
+});
+```
+
+The command layer delegates to `src-tauri/src/db.rs`, which runs the equivalent SQL with the same filter semantics as the REST API.
+
+---
+
+## Supported languages
+
+35 languages are defined in [`lib/languages.ts`](https://github.com/FranciszekRyszka/Snippet-Vault/blob/main/lib/languages.ts) as `{ value, label }` pairs (e.g. `text` → *Plain Text*, `typescript` → *TypeScript*, `python` → *Python*). The `value` is what's stored in the `language` column and validated by both backends; it also selects the highlight.js grammar. To add a language, add an entry there.
