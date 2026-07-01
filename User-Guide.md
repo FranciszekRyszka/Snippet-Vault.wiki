@@ -57,3 +57,26 @@ SnipVault supports **light** and **dark** themes and follows your **system** set
 ## Syntax highlighting
 
 Snippet bodies are highlighted with [highlight.js](https://highlightjs.org/) based on the selected language. Choose **Plain Text** if you don't want highlighting. See [[API and Commands]] for the full language list source.
+
+## Database & backups (desktop)
+
+*Available in the desktop app.*
+
+### First-run setup
+
+The first time you launch the desktop app, a welcome dialog asks where to store your data:
+
+- **Create a new database** — starts fresh in the default app-data folder.
+- **Use an existing database** — pick a `snippets.db` you already have (for example, one kept in a Dropbox/OneDrive folder so it syncs across machines).
+
+Your choice is remembered, so you won't be asked again. (If you already had a database from a previous version, it's adopted automatically and you won't see this dialog.)
+
+### Settings
+
+Open **Settings** from the gear icon in the header. There you can:
+
+- **See the current database location.**
+- **Change database…** — switch to a different `snippets.db`. The app reloads to show its contents.
+- **Back up database…** — save a copy of the current database to a location you choose. The suggested filename is timestamped (e.g. `snippets-backup-20260701-142530.db`). Backups use SQLite's online backup, so they're safe to take while the app is running.
+
+See [[Data Storage]] for exact file locations and schema details.

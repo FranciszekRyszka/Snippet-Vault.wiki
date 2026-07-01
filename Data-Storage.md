@@ -7,15 +7,25 @@ SnipVault stores everything in a single local **SQLite** database. There is no c
 | Runtime | Path |
 | --- | --- |
 | **Web app** | `./data/snippets.db` (relative to the project working directory) |
-| **Desktop — Windows** | `C:\Users\<you>\AppData\Local\snipvault\snippets.db` |
-| **Desktop — macOS** | `~/Library/Application Support/snipvault/snippets.db` |
-| **Desktop — Linux** | `~/.local/share/snipvault/snippets.db` |
+| **Desktop (default)** | see per-OS defaults below — **configurable** |
 
-The desktop path comes from the OS local data directory (`dirs::data_local_dir()`) plus a `snipvault/` folder. Both runtimes enable **WAL mode**, so you may also see `snippets.db-wal` and `snippets.db-shm` files alongside the main database.
+On the **desktop**, the database location is chosen on first launch and can be changed later in **Settings** (see [[User Guide]]). The active path is saved in a `config.json` next to the default location. This lets you keep the database wherever you like — including a cloud-synced folder. The **default** location, used when you pick "create a new database", is:
 
-## Backing up
+| OS | Default path |
+| --- | --- |
+| **Windows** | `C:\Users\<you>\AppData\Local\snipvault\snippets.db` |
+| **macOS** | `~/Library/Application Support/snipvault/snippets.db` |
+| **Linux** | `~/.local/share/snipvault/snippets.db` |
 
-Copy the `snippets.db` file (and, to be safe, the `-wal`/`-shm` siblings) while the app is closed. Restoring is just putting the file back at the same path.
+The default comes from the OS local data directory (`dirs::data_local_dir()`) plus a `snipvault/` folder. Both runtimes enable **WAL mode**, so you may also see `snippets.db-wal` and `snippets.db-shm` files alongside the main database.
+
+## Backups
+
+In the desktop app, use **Settings → Back up database** to write a timestamped copy anywhere you choose. Backups use SQLite's online backup API, so they're consistent even while the app is running. To restore, either point the app at the backup file (**Settings → Change database**) or copy it over your active `snippets.db` while the app is closed.
+
+## Manual copy
+
+Aside from the in-app backup above, you can copy the `snippets.db` file (and, to be safe, the `-wal`/`-shm` siblings) while the app is closed. Restoring is just putting the file back at the same path.
 
 ## Schema
 

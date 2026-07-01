@@ -103,6 +103,20 @@ const snippets = await invoke("get_snippets", {
 
 The command layer delegates to `src-tauri/src/db.rs`, which runs the equivalent SQL with the same filter semantics as the REST API.
 
+### Database management commands (desktop only)
+
+These back the first-run setup and backup features (see [[User Guide]] and [[Data Storage]]). They have no web equivalent.
+
+| Command | Arguments | Returns | Purpose |
+| --- | --- | --- | --- |
+| `get_init_status` | — | `{ initialized: boolean, db_path: string \| null }` | Whether a database is configured (drives first-run setup) |
+| `initialize_new_db` | `path?: string` | `string` (path) | Create a new database (default location if `path` omitted) |
+| `use_existing_db` | `path: string` | `string` (path) | Adopt an existing `snippets.db` |
+| `get_database_path` | — | `string \| null` | Current database path |
+| `backup_database` | `destination: string` | `string` (dest) | Write a consistent copy via SQLite's online backup API |
+
+The chosen database path is persisted to a `config.json` in the app data folder and reopened on the next launch. Data commands (`get_snippets`, etc.) return an error until a database has been initialized.
+
 ---
 
 ## Supported languages

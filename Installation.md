@@ -31,6 +31,10 @@ The published binaries are **not code-signed**, so your OS will warn you the fir
 
 Signing requires paid certificates (Apple Developer Program; a Windows OV/EV certificate). See [[Continuous Integration]] for where signing would slot into the pipeline.
 
+### First launch
+
+The first time you open the desktop app, it asks where to keep your data — **create a new database** or **use an existing `snippets.db`**. See [[User Guide]] for details. (Upgrading from an earlier version? Your existing database is picked up automatically.)
+
 ## Web app
 
 Run SnipVault as a local Next.js server instead of installing it. This requires [Node.js](https://nodejs.org/) 22+ and [pnpm](https://pnpm.io/):
