@@ -29,6 +29,8 @@
 - 🎨 Syntax highlighting for 35 languages (via highlight.js)
 - 🏷️ Tag your snippets, with **tag autocomplete** as you type
 - 🔎 Search by title/description, tags, or all fields; filter by language or tag
+- 📋 **One-click copy** of any snippet, plus **keyboard shortcuts** for common actions
+- 📊 **Library stats** — total prompts, languages, and tags at a glance
 - 🌗 Light / dark theme (follows your system by default)
 - ⚡ Fast local **SQLite** storage — no account, no cloud, fully offline
 - 🗄️ **Pick your database location** on first launch (or point to an existing one) and **back it up** anytime *(desktop)*

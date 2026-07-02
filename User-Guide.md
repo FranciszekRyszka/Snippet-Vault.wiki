@@ -15,10 +15,32 @@ How to use SnipVault day to day. The interface is identical in the web and deskt
    | **Prompt / Code** | ✅ | The snippet body itself |
 3. Click **Save**.
 
+## Copying a snippet
+
+Hover a snippet card and click the **copy** icon (to the left of edit/delete) to copy the snippet body to your clipboard. The icon briefly turns into a green checkmark to confirm. There's also a copy button inside the code block itself.
+
 ## Editing & deleting
 
 - **Edit** — click a snippet card's edit action, change fields, then **Update**.
 - **Delete** — click delete on a card and confirm in the dialog.
+
+## Keyboard shortcuts
+
+*(added in v1.3.0)*
+
+| Shortcut | Action |
+| --- | --- |
+| **Ctrl / ⌘ + N** | New prompt |
+| **Ctrl / ⌘ + K** or **/** | Focus the search box |
+| **Esc** | Close the open dialog (form, settings, or delete confirmation) |
+
+The `/` shortcut is ignored while you're typing in a field, and the creation/search shortcuts are disabled while a dialog is open.
+
+## Library stats
+
+*(added in v1.3.0)*
+
+A stats bar under the search area shows your whole library at a glance — the total number of **prompts**, distinct **languages**, and **tags**. These counts reflect the full collection, independent of any active search or filter. When a filter is active, a separate line shows how many prompts matched.
 
 ## Tags
 
