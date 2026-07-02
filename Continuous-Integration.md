@@ -18,7 +18,7 @@ SnipVault ships with three CI pipeline definitions. All build the same installer
 - `macos-latest` with `--target aarch64-apple-darwin` → Apple Silicon `.dmg`
 - `macos-latest` with `--target x86_64-apple-darwin` → Intel `.dmg`
 
-It uses `pnpm/action-setup`, **Node 22** (pnpm 11 needs ≥ 22.13), `dtolnay/rust-toolchain`, a Rust cache, then `tauri-apps/tauri-action` to build and attach installers to a GitHub Release (draft by default; uploads to an existing release if the tag already has one).
+It uses `pnpm/action-setup`, **Node 22** (pnpm 11 needs ≥ 22.13), `dtolnay/rust-toolchain`, a Rust cache, then `tauri-apps/tauri-action` to build and attach installers to a GitHub Release (draft by default; uploads to an existing release if the tag already has one). The build step also receives the updater signing secrets (below), so it signs the update artifacts and uploads a `latest.json` manifest that the in-app updater reads.
 
 **Release:**
 ```bash
@@ -61,3 +61,13 @@ Published binaries are **unsigned**, so end users see first-launch warnings (see
 - **Windows** — an OV/EV code-signing certificate.
 
 Store certificates as CI secrets and wire them into the respective build step. This is optional and only affects the OS trust prompts, not functionality.
+
+## Update signing (auto-updater)
+
+Separate from the OS code signing above, the **in-app auto-updater** (added in v1.4.0) requires its own signature so the app only accepts genuine updates. This is a free Tauri/minisign keypair, unrelated to Apple/Windows certificates.
+
+- **Public key** lives in `src-tauri/tauri.conf.json` under `plugins.updater.pubkey`; the updater endpoint points at the release's `latest.json`.
+- **Private key + password** are stored as the GitHub secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, passed to `tauri-action` in `release.yml`.
+- `bundle.createUpdaterArtifacts` is enabled so signed update bundles + `latest.json` are produced and uploaded to the Release.
+- Generate a keypair with `pnpm tauri signer generate`. **Keep the private key safe** — if it's lost, no future release can be signed and already-installed apps (which trust the old public key) can no longer auto-update.
+- To reproduce this on the self-hosted GitLab/Jenkins pipelines, expose the same two variables to the build job.

@@ -34,6 +34,7 @@
 - 🌗 Light / dark theme (follows your system by default)
 - ⚡ Fast local **SQLite** storage — no account, no cloud, fully offline
 - 🗄️ **Pick your database location** on first launch (or point to an existing one) and **back it up** anytime *(desktop)*
+- 🔄 **Built-in auto-update** that installs new versions in place without touching your database *(desktop)*
 - 🖥️ One codebase, two runtimes: a Next.js web server **or** a native Tauri desktop app
 
 ## Two ways to run

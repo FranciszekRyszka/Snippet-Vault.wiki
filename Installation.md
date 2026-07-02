@@ -35,6 +35,10 @@ Signing requires paid certificates (Apple Developer Program; a Windows OV/EV cer
 
 The first time you open the desktop app, it asks where to keep your data — **create a new database** or **use an existing `snippets.db`**. See [[User Guide]] for details. (Upgrading from an earlier version? Your existing database is picked up automatically.)
 
+### Staying up to date
+
+From **v1.4.0** onward the desktop app **updates itself** — it checks GitHub on startup and can install new versions in place (your database is left untouched). So you generally only download an installer from the Releases page **once**. See [Updating the app](https://github.com/FranciszekRyszka/Snippet-Vault/wiki/User-Guide#updating-the-app-desktop) in the User Guide. (Linux `.deb`/`.rpm` update via your package manager; the AppImage self-updates.)
+
 ## Web app
 
 Run SnipVault as a local Next.js server instead of installing it. This requires [Node.js](https://nodejs.org/) 22+ and [pnpm](https://pnpm.io/):

@@ -102,3 +102,21 @@ Open **Settings** from the gear icon in the header. There you can:
 - **Back up database…** — save a copy of the current database to a location you choose. The suggested filename is timestamped (e.g. `snippets-backup-20260701-142530.db`). Backups use SQLite's online backup, so they're safe to take while the app is running.
 
 See [[Data Storage]] for exact file locations and schema details.
+
+## Updating the app (desktop)
+
+*(added in v1.4.0)*
+
+The desktop app can update itself — no need to re-download installers from the Releases page.
+
+- **Automatic check** — on startup the app checks GitHub for a newer version. If one is found, a banner appears at the top with an **Update now** button. After it downloads and installs, click **Restart now** to finish.
+- **Manual check** — open **Settings** and use **Check for updates** under the *Updates* section. It shows your current version and, if you're up to date, says so.
+- **Turn off automatic checks** — untick **"Check for updates automatically on startup"** in Settings. You can still check manually anytime.
+
+Updates replace only the application itself — your **snippets database is never touched**, so updating can't lose your data.
+
+**A few notes:**
+
+- Auto-update works only for versions that already include the updater (v1.4.0 and later). If you're on an older build, install v1.4.0 once from the [Releases page](https://github.com/FranciszekRyszka/Snippet-Vault/releases); after that, updates are automatic.
+- On **Linux**, only the **AppImage** self-updates; `.deb`/`.rpm` installs update through your system package manager instead.
+- The first-launch "unidentified developer / unknown publisher" warnings (see [[Installation]]) are unrelated to updates and still apply to fresh installs.
