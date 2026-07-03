@@ -11,18 +11,59 @@ How to use SnipVault day to day. The interface is identical in the web and deskt
    | **Title** | ✅ | Up to 255 characters |
    | **Description** | — | A short one-line summary |
    | **Language** | ✅ | Pick from 35 languages; drives syntax highlighting |
+   | **Model / target** | — | *(v2.0.0)* Which model or tool the prompt is for; see [Model metadata](#model--target-metadata) below |
    | **Tags** | — | Up to 20; see [Tags](#tags) below |
-   | **Prompt / Code** | ✅ | The snippet body itself |
+   | **Prompt / Code** | ✅ | The snippet body itself; a live character & token count is shown above it |
 3. Click **Save**.
 
 ## Copying a snippet
 
-Hover a snippet card and click the **copy** icon (to the left of edit/delete) to copy the snippet body to your clipboard. The icon briefly turns into a green checkmark to confirm. There's also a copy button inside the code block itself.
+Hover a snippet card and click the **copy** icon (to the left of edit/delete) to copy the snippet body to your clipboard. The icon briefly turns into a green checkmark to confirm. There's also a copy button inside the code block itself. Each copy is counted — see [Usage tracking](#usage-tracking).
 
 ## Editing & deleting
 
-- **Edit** — click a snippet card's edit action, change fields, then **Update**.
-- **Delete** — click delete on a card and confirm in the dialog.
+- **Edit** — click a snippet card's edit action (or **Edit** in the [detail view](#views--detail-view)), change fields, then **Update**.
+- **Delete** *(changed in v2.0.0)* — click delete on a card. The prompt is removed immediately and an **Undo** toast appears at the bottom for a few seconds. Click **Undo** to restore it exactly as it was — its pin state, model, usage count, and original dates are all preserved. If the toast times out, the delete is permanent.
+
+## Model / target metadata
+
+*(added in v2.0.0)*
+
+Each prompt can record which **model or tool** it's written for — e.g. `Claude Opus 4.8`, `GPT-4o`, or `Midjourney`.
+
+- The **Model / target** field on the form is free-text with a dropdown of common suggestions; type anything or pick one. It's optional.
+- When set, the model appears as a badge on the card and in the detail view. **Click the badge to filter** to just prompts for that model; a chip near the top shows the active model filter — click it (or the badge again) to clear.
+- The model is also matched by **All Fields** search.
+
+## Token & character count
+
+*(added in v2.0.0)*
+
+To help a prompt fit a model's context window, SnipVault shows its size:
+
+- On the **form**, a live `N characters · ~N tokens` readout sits above the prompt box as you type.
+- On each **card** and in the **detail view**, a compact `~N tok` estimate is shown (the detail view also shows characters and words).
+
+The token figure is a rough estimate (about 4 characters per token), not a model-specific tokenizer, so it's labelled with a `~`.
+
+## Usage tracking
+
+*(added in v2.0.0)*
+
+Every time you copy a prompt — from a card, the code block, or the detail view — SnipVault increments that prompt's **copy count** and records when it was last copied. Cards show `copied N×`, and the detail view shows the full count and the last-copied time. It's a private, local signal to see which prompts you actually reach for.
+
+## Favorites-only filter
+
+*(added in v2.0.0)*
+
+Click the **Favorites** star toggle in the toolbar (next to the language filter) to show only your [pinned](#favorites-pinning) prompts. Click it again to show everything. It combines with search and the other filters.
+
+## Views & detail view
+
+*(added in v2.0.0)*
+
+- **Grid / list toggle** — the two buttons at the end of the toolbar switch between the default two-column **grid** (with code previews) and a compact **list** of rows. Your choice is remembered.
+- **Detail view** — click a prompt's **title** (grid) or **row** (list) to open a full-screen view showing the entire prompt, all its metadata (created/updated, copy count, last copied, size), and every action (copy, export, edit, pin, delete). Press **Esc** or click outside to close.
 
 ## Favorites (pinning)
 
@@ -59,7 +100,7 @@ Because export and import use the same shape, a file you export always imports c
 | --- | --- |
 | **Ctrl / ⌘ + N** | New prompt |
 | **Ctrl / ⌘ + K** or **/** | Focus the search box |
-| **Esc** | Close the open dialog (form, settings, or delete confirmation) |
+| **Esc** | Close the open dialog (form, settings, or detail view) |
 
 The `/` shortcut is ignored while you're typing in a field, and the creation/search shortcuts are disabled while a dialog is open.
 
@@ -88,14 +129,18 @@ The search bar supports three **search modes** (dropdown next to the box):
 
 | Mode | Searches |
 | --- | --- |
-| **All Fields** (default) | Title, description, and tags |
+| **All Fields** (default) | Title, description, tags, and model |
 | **Title / Desc** | Title and description only |
 | **Tags Only** | Tags only |
 
 Additional filters:
 
 - **Language filter** — narrow to a single language.
+- **Favorites only** *(v2.0.0)* — the star toggle limits the list to pinned prompts.
+- **Model filter** *(v2.0.0)* — click a model badge to filter to that model.
 - **Tag cloud** — click any tag chip to filter to snippets with that tag; click again (or **Clear**) to remove the filter.
+
+These filters combine, so you can, for example, show only your favorite Python prompts for a given model.
 
 Search is case-insensitive and matches partial text. Results are ordered with **pinned prompts first**, then newest first within each group.
 

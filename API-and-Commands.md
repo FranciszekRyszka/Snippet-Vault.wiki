@@ -1,6 +1,6 @@
 # API and Commands
 
-The frontend calls one of two backends depending on runtime (see [[Architecture]]). Both expose the same four operations over the same `Snippet` model.
+The frontend calls one of two backends depending on runtime (see [[Architecture]]). Both expose the same operations over the same `Snippet` model.
 
 ## The `Snippet` model
 
@@ -12,8 +12,11 @@ type Snippet = {
   code: string;
   language: string;
   tags: string[];
-  favorite: boolean;    // pinned to the top of the list (added in v1.5.0)
-  created_at: string;   // "YYYY-MM-DD HH:MM:SS" (UTC)
+  favorite: boolean;        // pinned to the top of the list (added in v1.5.0)
+  model: string;            // model/target metadata, "" if unset (added in v2.0.0)
+  copy_count: number;       // times copied (added in v2.0.0)
+  last_used_at: string | null; // last copied, UTC (added in v2.0.0)
+  created_at: string;       // "YYYY-MM-DD HH:MM:SS" (UTC)
   updated_at: string;
 };
 ```
@@ -27,9 +30,12 @@ type CreateSnippetInput = {
   code: string;
   language: string;
   tags?: string[];
+  model?: string;   // added in v2.0.0
 };
 // UpdateSnippetInput has the same shape.
 ```
+
+`copy_count` and `last_used_at` are managed by the backend (via the copy endpoint/command below), not set through create/update.
 
 ## Validation rules (both backends)
 
@@ -50,9 +56,13 @@ Base path: `/api/snippets`
 | `POST` | `/api/snippets` | `CreateSnippetInput` | `201` + `Snippet` |
 | `PUT` | `/api/snippets/:id` | `UpdateSnippetInput` | `Snippet` (or `404`) |
 | `PATCH` | `/api/snippets/:id` | `{ favorite: boolean }` | `Snippet` (or `404`) |
+| `POST` | `/api/snippets/:id/copy` | — | `Snippet` (or `404`) |
+| `POST` | `/api/snippets/restore` | a full `Snippet` | `201` + `Snippet` |
 | `DELETE` | `/api/snippets/:id` | — | `{ success: true }` (or `404`) |
 
-`PATCH` is a partial update used to pin/unpin a snippet *(added in v1.5.0)*.
+- `PATCH` is a partial update used to pin/unpin a snippet *(added in v1.5.0)*.
+- `POST /:id/copy` records a copy — it bumps `copy_count` and stamps `last_used_at` *(added in v2.0.0)*.
+- `POST /restore` re-inserts a full snippet, preserving its `favorite`, `model`, `copy_count`, `last_used_at`, and timestamps (a new `id` is assigned). It backs undo-after-delete *(added in v2.0.0)*.
 
 ### `GET` query parameters
 
@@ -97,7 +107,11 @@ Invoked from the frontend via `@tauri-apps/api/core`'s `invoke(...)`. Defined in
 | `create_snippet` | `input: CreateSnippetInput` | `Snippet` |
 | `update_snippet` | `id: number`, `input: UpdateSnippetInput` | `Snippet \| null` |
 | `set_favorite` | `id: number`, `favorite: boolean` | `Snippet \| null` |
+| `record_copy` | `id: number` | `Snippet \| null` |
+| `restore_snippet` | `snippet: Snippet` | `Snippet` |
 | `delete_snippet` | `id: number` | `boolean` |
+
+`record_copy` and `restore_snippet` *(added in v2.0.0)* are the desktop equivalents of the copy and restore REST endpoints above.
 
 ```ts
 import { invoke } from "@tauri-apps/api/core";
@@ -128,7 +142,7 @@ The chosen database path is persisted to a `config.json` in the app data folder 
 
 *(added in v1.5.0)* Import and export are handled entirely in the frontend and add no backend endpoints or commands:
 
-- **Export** builds a JSON object (`title`, `description`, `code`, `language`, `tags`) for one snippet and downloads it as a Blob — works identically in the browser and the Tauri webview, so no filesystem plugin is required.
+- **Export** builds a JSON object (`title`, `description`, `code`, `language`, `tags`, `model`) for one snippet and downloads it as a Blob — works identically in the browser and the Tauri webview, so no filesystem plugin is required.
 - **Import** reads the chosen JSON file (a single object or an array), and calls the normal **create** path (`POST /api/snippets` or the `create_snippet` command) once per valid entry. So imported prompts go through the same validation as any other new prompt.
 
 ---

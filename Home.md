@@ -28,10 +28,14 @@
 - 📝 Create, edit, and delete snippets/prompts
 - 🎨 Syntax highlighting for 35 languages (via highlight.js)
 - 🏷️ Tag your snippets, with **tag autocomplete** as you type
-- 🔎 Search by title/description, tags, or all fields; filter by language or tag
+- 🔎 Search by title/description, tags, model, or all fields; filter by language, tag, model, or favorites
 - ⭐ **Favorite / pin** the prompts you use most so they float to the top
-- 📋 **One-click copy** of any snippet, plus **keyboard shortcuts** for common actions
+- 🤖 **Model / target metadata** — tag prompts with the model they're for, and filter by it
+- 🔢 **Token & character counts** so a prompt fits your model's context window
+- 📈 **Usage tracking** — see how often you copy each prompt
+- 📋 **One-click copy**, **undo-after-delete**, and **keyboard shortcuts** for common actions
 - 🔁 **Import** prompts from a JSON file and **export** any single prompt
+- 🗂️ **Grid or list view** and a **full-screen detail view** for each prompt
 - 📊 **Library stats** — total prompts, languages, and tags at a glance
 - 🌗 Light / dark theme (follows your system by default)
 - ⚡ Fast local **SQLite** storage — no account, no cloud, fully offline
