@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS snippets (
     code        TEXT NOT NULL,
     language    TEXT NOT NULL,
     tags        TEXT DEFAULT '[]',            -- JSON array of strings
+    favorite    INTEGER NOT NULL DEFAULT 0,   -- 0/1 pin flag (added in v1.5.0)
     created_at  TEXT DEFAULT (datetime('now')),
     updated_at  TEXT DEFAULT (datetime('now'))
 );
@@ -49,13 +50,16 @@ CREATE INDEX IF NOT EXISTS idx_snippets_created_at ON snippets(created_at);
 ### Field notes
 
 - **`tags`** is stored as a **JSON-encoded array of strings** (e.g. `["react","hooks"]`), not a separate table. Both backends parse it to/from a real array. Tag filtering uses a `LIKE '%"tag"%'` match against this JSON text.
+- **`favorite`** is an integer `0`/`1` pin flag exposed to the frontend as a boolean. Pinned snippets sort to the top (`ORDER BY favorite DESC, created_at DESC`).
 - **`created_at` / `updated_at`** are `TEXT` timestamps in `YYYY-MM-DD HH:MM:SS` (UTC). `updated_at` is refreshed on every update.
 - Tags are normalized to **lowercase**, trimmed, de-duplicated, and capped at **20** per snippet.
 - **`title`** is limited to 255 characters; `language` must be one of the recognized values (see [[API and Commands]]).
 
 ## Migrations
 
-The schema is created idempotently (`CREATE TABLE IF NOT EXISTS …`) on startup by both backends. The `scripts/` folder also contains the historical SQL migrations for reference:
+The schema is created idempotently (`CREATE TABLE IF NOT EXISTS …`) on startup by both backends. Columns added after the initial schema are applied on startup with a guarded `ALTER TABLE … ADD COLUMN` that is ignored if the column already exists — this is how the **`favorite`** column (v1.5.0) is added to databases created by earlier versions, so existing `snippets.db` files upgrade automatically with no data loss.
+
+The `scripts/` folder also contains the historical SQL migrations for reference:
 
 - `scripts/001-create-snippets-table.sql`
 - `scripts/002-add-tags-column.sql`

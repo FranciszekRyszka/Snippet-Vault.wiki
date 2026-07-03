@@ -24,6 +24,33 @@ Hover a snippet card and click the **copy** icon (to the left of edit/delete) to
 - **Edit** — click a snippet card's edit action, change fields, then **Update**.
 - **Delete** — click delete on a card and confirm in the dialog.
 
+## Favorites (pinning)
+
+*(added in v1.5.0)*
+
+Mark the prompts you reach for most so they stay at the top of the list.
+
+- Click the **star** on a snippet card to pin it. Pinned cards show a filled star at all times (unpinned cards reveal an empty star on hover, alongside the other actions).
+- Pinned prompts float to the **top** of the list; within the pinned and unpinned groups, prompts stay ordered newest first.
+- Click the star again to unpin.
+
+Pin state is stored in the database, so it persists across restarts and is shared between the web and desktop apps using the same `snippets.db`.
+
+## Importing & exporting prompts
+
+*(added in v1.5.0)*
+
+SnipVault reads and writes a simple JSON format, so you can move prompts between databases or share individual ones.
+
+- **Export a single prompt** — click the **download** icon on a snippet card. It saves a `.json` file containing that prompt's title, description, language, tags, and body.
+- **Import** — click the **import** (upload) button in the header and choose a JSON file. It accepts either:
+  - a **single prompt** object (as produced by export), or
+  - an **array** of prompt objects.
+
+  Every valid entry is added as a new prompt. Entries missing a title or body are skipped, and an unrecognized `language` falls back to **Plain Text**. A short notice reports how many prompts were imported.
+
+Because export and import use the same shape, a file you export always imports cleanly. Imported prompts are always created as **new** entries (import never overwrites or de-duplicates), so re-importing the same file adds copies.
+
 ## Keyboard shortcuts
 
 *(added in v1.3.0)*
@@ -70,7 +97,7 @@ Additional filters:
 - **Language filter** — narrow to a single language.
 - **Tag cloud** — click any tag chip to filter to snippets with that tag; click again (or **Clear**) to remove the filter.
 
-Search is case-insensitive and matches partial text. Results are ordered by newest first.
+Search is case-insensitive and matches partial text. Results are ordered with **pinned prompts first**, then newest first within each group.
 
 ## Themes
 

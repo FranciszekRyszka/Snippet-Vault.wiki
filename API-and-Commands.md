@@ -12,6 +12,7 @@ type Snippet = {
   code: string;
   language: string;
   tags: string[];
+  favorite: boolean;    // pinned to the top of the list (added in v1.5.0)
   created_at: string;   // "YYYY-MM-DD HH:MM:SS" (UTC)
   updated_at: string;
 };
@@ -48,7 +49,10 @@ Base path: `/api/snippets`
 | `GET` | `/api/snippets` | — | `Snippet[]` |
 | `POST` | `/api/snippets` | `CreateSnippetInput` | `201` + `Snippet` |
 | `PUT` | `/api/snippets/:id` | `UpdateSnippetInput` | `Snippet` (or `404`) |
+| `PATCH` | `/api/snippets/:id` | `{ favorite: boolean }` | `Snippet` (or `404`) |
 | `DELETE` | `/api/snippets/:id` | — | `{ success: true }` (or `404`) |
+
+`PATCH` is a partial update used to pin/unpin a snippet *(added in v1.5.0)*.
 
 ### `GET` query parameters
 
@@ -59,7 +63,7 @@ Base path: `/api/snippets`
 | `language` | a language value | Filter to one language |
 | `tag` | a tag | Filter to snippets containing that tag |
 
-Results are ordered **newest first** (`created_at DESC`).
+Results are ordered **pinned first, then newest first** (`favorite DESC, created_at DESC`).
 
 **Examples**
 
@@ -92,6 +96,7 @@ Invoked from the frontend via `@tauri-apps/api/core`'s `invoke(...)`. Defined in
 | `get_snippets` | `search?`, `language?`, `tag?`, `searchMode?` | `Snippet[]` |
 | `create_snippet` | `input: CreateSnippetInput` | `Snippet` |
 | `update_snippet` | `id: number`, `input: UpdateSnippetInput` | `Snippet \| null` |
+| `set_favorite` | `id: number`, `favorite: boolean` | `Snippet \| null` |
 | `delete_snippet` | `id: number` | `boolean` |
 
 ```ts
@@ -116,6 +121,15 @@ These back the first-run setup and backup features (see [[User Guide]] and [[Dat
 | `backup_database` | `destination: string` | `string` (dest) | Write a consistent copy via SQLite's online backup API |
 
 The chosen database path is persisted to a `config.json` in the app data folder and reopened on the next launch. Data commands (`get_snippets`, etc.) return an error until a database has been initialized.
+
+---
+
+## Import & export
+
+*(added in v1.5.0)* Import and export are handled entirely in the frontend and add no backend endpoints or commands:
+
+- **Export** builds a JSON object (`title`, `description`, `code`, `language`, `tags`) for one snippet and downloads it as a Blob — works identically in the browser and the Tauri webview, so no filesystem plugin is required.
+- **Import** reads the chosen JSON file (a single object or an array), and calls the normal **create** path (`POST /api/snippets` or the `create_snippet` command) once per valid entry. So imported prompts go through the same validation as any other new prompt.
 
 ---
 
