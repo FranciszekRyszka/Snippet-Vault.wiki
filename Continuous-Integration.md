@@ -12,13 +12,18 @@ SnipVault ships with three CI pipeline definitions. All build the same installer
 
 ## GitHub Actions
 
-`.github/workflows/release.yml` runs on **version tags** (`v*`) and manual dispatch. A matrix builds:
+`.github/workflows/release.yml` runs on **version tags** (`v*`) and manual dispatch. It has three jobs:
 
-- `windows-latest` → `.msi` + `.exe`
-- `macos-latest` with `--target aarch64-apple-darwin` → Apple Silicon `.dmg`
-- `macos-latest` with `--target x86_64-apple-darwin` → Intel `.dmg`
+1. **`create-release`** — reads the version from `tauri.conf.json` and creates a **single draft release** for `v<version>`, outputting its release id.
+2. **`build`** — a matrix that compiles each platform and uploads its bundles to that shared release id:
+   - `windows-latest` → `.msi` + `.exe`
+   - `macos-latest` with `--target aarch64-apple-darwin` → Apple Silicon `.dmg`
+   - `macos-latest` with `--target x86_64-apple-darwin` → Intel `.dmg`
+3. **`publish`** — un-drafts the release and marks it *latest*.
 
-It uses `pnpm/action-setup`, **Node 22** (pnpm 11 needs ≥ 22.13), `dtolnay/rust-toolchain`, a Rust cache, then `tauri-apps/tauri-action` to build and attach installers to a GitHub Release (draft by default; uploads to an existing release if the tag already has one). The build step also receives the updater signing secrets (below), so it signs the update artifacts and uploads a `latest.json` manifest that the in-app updater reads.
+The build matrix uses `pnpm/action-setup`, **Node 22** (pnpm 11 needs ≥ 22.13), `dtolnay/rust-toolchain`, a Rust cache, then `tauri-apps/tauri-action`. Each build job receives the updater signing secrets (below), so it signs the update artifacts and contributes to a `latest.json` manifest that the in-app updater reads.
+
+> **Why create the release first?** If the matrix jobs each let `tauri-action` create the release, they race — GitHub's "find release by tag" lookup ignores drafts, so every parallel job spawns its *own* draft, splitting the installers across releases and leaving each `latest.json` missing the other platforms. Creating one draft up front and passing its `releaseId` to every job makes all platforms land on the same release, so `latest.json` merges correctly. The final `publish` job then un-drafts it — no manual step needed.
 
 **Release:**
 ```bash
@@ -26,6 +31,7 @@ git tag v1.2.0 && git push --follow-tags
 # or trigger manually:
 gh workflow run release.yml --ref main
 ```
+The workflow publishes the release automatically once all platforms build; there's no manual "un-draft" step.
 
 ## Self-hosted: GitLab & Jenkins
 
