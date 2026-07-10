@@ -21,13 +21,16 @@ The published binaries are **not code-signed**, so your OS will warn you the fir
 - **Windows** — SmartScreen shows *"Windows protected your PC / unknown publisher."*
   Click **More info → Run anyway**.
 
-- **macOS** — Gatekeeper shows *"SnipVault can't be opened because it is from an unidentified developer"* or *"…is damaged."*
-  Fix by either:
-  - **Right-click** the app in Applications → **Open** → **Open**, or
-  - Run once in Terminal:
-    ```bash
-    xattr -cr /Applications/SnipVault.app
-    ```
+- **macOS** — Gatekeeper blocks the app on first launch. Because the build is only ad-hoc signed (not signed with a paid Apple Developer ID), macOS shows either *"SnipVault can't be opened because Apple cannot check it for malicious software"* or — on Apple Silicon especially — the harsher *"SnipVault is damaged and can't be opened."* The app is **not** actually damaged. To open it:
+
+  1. Open the `.dmg` and drag **SnipVault.app** into your **Applications** folder.
+  2. Open **Terminal** and run:
+     ```bash
+     xattr -dr com.apple.quarantine /Applications/SnipVault.app
+     ```
+  3. Launch SnipVault from Applications as normal.
+
+  You only need to do this once per install. Note: right-click → **Open** only bypasses the milder *"cannot be checked"* dialog — it does **not** clear the *"damaged"* message, so the Terminal step above is the reliable fix for both.
 
 Signing requires paid certificates (Apple Developer Program; a Windows OV/EV certificate). See [[Continuous Integration]] for where signing would slot into the pipeline.
 
