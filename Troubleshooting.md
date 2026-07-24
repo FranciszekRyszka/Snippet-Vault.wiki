@@ -70,6 +70,8 @@ They use **separate** database files by design (see [[Data Storage]]). The web a
 - **Couldn't reach the server** — the URL is wrong or the server isn't running. Check the host/port and confirm `curl http://<host>:3000/api/health` responds from that machine; make sure nothing (firewall/VPN) is blocking the LAN.
 - **Server rejected the token** — the token doesn't match the server's `SNIPVAULT_TOKEN`. Re-enter it in **Settings → Sync server**. (If the server was started with no token set, the API is open and no token is required.)
 
+On the server, check that the container is healthy and read its logs — `docker ps` (look for `(healthy)`), `docker logs -f snipvault`, or a log viewer like Dozzle. See [Monitoring the server](https://github.com/FranciszekRyszka/Snippet-Vault/wiki/Syncing#monitoring-the-server) in [[Syncing]].
+
 ## Sync: a deleted prompt won't stay gone, or an edit reverted
 
 Both are expected consequences of the sync rules. Deletions and edits are resolved by **most-recent `updated_at`** across machines, so a machine with a newer copy will win on the next sync. If an edit keeps reverting, one machine's clock is likely wrong — sync compares timestamps, so keep clocks roughly aligned. Deleting again (or re-editing) on the machine you consider authoritative, then syncing, resolves it.

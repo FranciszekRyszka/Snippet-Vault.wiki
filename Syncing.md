@@ -41,6 +41,38 @@ It listens on port **3000** and stores its database in the `snipvault-data` volu
 
 Full instructions — a bare Node + systemd alternative, TLS via a reverse proxy, and security notes — are in [**`docs/self-hosting.md`**](https://github.com/FranciszekRyszka/Snippet-Vault/blob/main/docs/self-hosting.md) in the repo.
 
+## Monitoring the server
+
+The `docker-compose.yml` is set up so you can see the server's health and read its logs without extra configuration.
+
+### Health check
+
+The container runs a built-in **health check** against `/api/health` (which also confirms the database is readable). Docker reports the result in `docker ps` under `STATUS` as `(healthy)` / `(unhealthy)`:
+
+```bash
+docker ps
+# ... snipvault ... Up 2 minutes (healthy) ...
+
+# just the health state:
+docker inspect --format '{{.State.Health.Status}}' snipvault
+```
+
+Details of the check (interval 30s, a 20s start-up grace period, 3 retries):
+
+- Because `/api/health` sits behind the token gate, the check sends the same `SNIPVAULT_TOKEN` from the container's environment.
+- It uses **Node** (always present in the image) rather than `curl`/`wget`, which the slim runtime image doesn't include.
+
+### Logs
+
+The app logs to **stdout** using Docker's `json-file` driver with rotation (`max-size: 10m`, `max-file: 3`), so logs stay bounded and are readable by any Docker log viewer:
+
+```bash
+docker logs -f snipvault          # follow the logs
+docker compose logs -f snipvault  # same, via compose
+```
+
+**[Dozzle](https://dozzle.dev/)** and similar web log viewers work out of the box — they read the Docker socket, so once running they'll list the `snipvault` container and stream its logs. `docker-compose.yml` includes an optional, **commented-out `dozzle` service**: uncomment it to run Dozzle alongside SnipVault, then open `http://<this-host>:8080`. (You typically run one Dozzle per host, so skip it if you already have one.)
+
 ## Access control
 
 Access is protected by a **bearer token** you choose (`SNIPVAULT_TOKEN`). It's required on every `/api` request, checked in constant time by [`proxy.ts`](https://github.com/FranciszekRyszka/Snippet-Vault/blob/main/proxy.ts). **Always set it on a real deployment** — with no token the API is open to anyone who can reach the server.
