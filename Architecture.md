@@ -37,13 +37,17 @@ The React components never know which one they're talking to.
 
 ## Web runtime
 
-- **Routes:** `app/api/snippets/route.ts` (GET list, POST create) and `app/api/snippets/[id]/route.ts` (PUT update, DELETE).
-- **Storage:** [`lib/db.ts`](https://github.com/FranciszekRyszka/Snippet-Vault/blob/main/lib/db.ts) opens a `better-sqlite3` database at `./data/snippets.db`, enables WAL mode, and creates the schema on first import.
+- **Routes:** `app/api/snippets/*` (GET list, POST create, PUT/PATCH/DELETE by id, `/copy`, `/restore`), plus `app/api/health` and `app/api/sync` for the sync feature. A root [`proxy.ts`](https://github.com/FranciszekRyszka/Snippet-Vault/blob/main/proxy.ts) (Next 16 proxy convention) gates all `/api/*` behind a bearer token when `SNIPVAULT_TOKEN` is set.
+- **Storage:** [`lib/db.ts`](https://github.com/FranciszekRyszka/Snippet-Vault/blob/main/lib/db.ts) opens a `better-sqlite3` database at `./data/snippets.db` (lazily, on first query — so `next build` never races to open it), enables WAL mode, and creates/migrates the schema.
 
 ## Desktop runtime
 
-- **Commands:** [`src-tauri/src/lib.rs`](https://github.com/FranciszekRyszka/Snippet-Vault/blob/main/src-tauri/src/lib.rs) registers four `#[tauri::command]`s and holds a `Mutex<AppState>` with the DB handle.
+- **Commands:** [`src-tauri/src/lib.rs`](https://github.com/FranciszekRyszka/Snippet-Vault/blob/main/src-tauri/src/lib.rs) registers the snippet, database-management, and sync `#[tauri::command]`s (see [[API and Commands]]) and holds a `Mutex<AppState>` with the DB handle.
 - **Storage:** [`src-tauri/src/db.rs`](https://github.com/FranciszekRyszka/Snippet-Vault/blob/main/src-tauri/src/db.rs) uses `rusqlite`, storing the DB under the OS local data dir (`dirs::data_local_dir()/snipvault/snippets.db`), WAL mode, same schema.
+
+## Syncing *(added in v2.2.0)*
+
+Both runtimes are **local-first**: snippet reads and writes always hit the local database. On top of that, the desktop app can reconcile with a **self-hosted server** — which is just the SnipVault web app, containerized. A sync is one `POST /api/sync` round trip (via the Tauri HTTP plugin, so CSP/CORS don't apply): the client pushes its records, the server merges them by `uuid` with newest-`updated_at`-wins, and returns its merged set for the client to apply the same way. Deletes travel as tombstones. There's no live/remote data path — the server is only contacted during a sync. See [[Syncing]] and [[Data Storage]].
 
 ## Build-time reconciliation
 
@@ -61,7 +65,8 @@ Because Next.js static export (`output: "export"`) can't coexist with `app/api` 
 | Syntax highlighting | highlight.js |
 | Theming | next-themes |
 | Web DB | better-sqlite3 |
-| Desktop DB | rusqlite (+ serde, chrono, dirs) |
+| Desktop DB | rusqlite (+ serde, chrono, dirs, uuid) |
+| Sync transport | `@tauri-apps/plugin-http` (desktop) → server `/api/sync` |
 
 ## Consistency notes
 

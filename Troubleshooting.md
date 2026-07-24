@@ -63,6 +63,17 @@ pnpm exec tsc --noEmit
 
 They use **separate** database files by design (see [[Data Storage]]). The web app reads `./data/snippets.db`; the desktop app reads `<local data dir>/snipvault/snippets.db`. Copy the `snippets.db` file between locations to move data.
 
+## Sync: "Couldn't reach the server" / "Server rejected the token"
+
+*(v2.2.0 — see [[Syncing]])*
+
+- **Couldn't reach the server** — the URL is wrong or the server isn't running. Check the host/port and confirm `curl http://<host>:3000/api/health` responds from that machine; make sure nothing (firewall/VPN) is blocking the LAN.
+- **Server rejected the token** — the token doesn't match the server's `SNIPVAULT_TOKEN`. Re-enter it in **Settings → Sync server**. (If the server was started with no token set, the API is open and no token is required.)
+
+## Sync: a deleted prompt won't stay gone, or an edit reverted
+
+Both are expected consequences of the sync rules. Deletions and edits are resolved by **most-recent `updated_at`** across machines, so a machine with a newer copy will win on the next sync. If an edit keeps reverting, one machine's clock is likely wrong — sync compares timestamps, so keep clocks roughly aligned. Deleting again (or re-editing) on the machine you consider authoritative, then syncing, resolves it.
+
 ## CI: macOS/Windows/Linux job stuck "pending" (self-hosted)
 
 The matching runner/agent isn't online. For a laptop runner (e.g. a MacBook), it must be powered on, connected to your network/VPN, and running its runner agent. The GitLab `release` job waits for **all** build jobs, so one offline runner blocks the release.

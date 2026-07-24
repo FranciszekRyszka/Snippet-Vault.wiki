@@ -162,6 +162,7 @@ The first time you launch the desktop app, a welcome dialog asks where to store 
 
 - **Create a new database** — starts fresh in the default app-data folder.
 - **Use an existing database** — pick a `snippets.db` you already have (for example, one kept in a Dropbox/OneDrive folder so it syncs across machines).
+- **Connect to a sync server** *(v2.2.0)* — create a local library and pull an existing library from a [self-hosted server](#syncing-across-computers-desktop). Good for setting up a second machine.
 
 Your choice is remembered, so you won't be asked again. (If you already had a database from a previous version, it's adopted automatically and you won't see this dialog.)
 
@@ -174,6 +175,20 @@ Open **Settings** from the gear icon in the header. There you can:
 - **Back up database…** — save a copy of the current database to a location you choose. The suggested filename is timestamped (e.g. `snippets-backup-20260701-142530.db`). Backups use SQLite's online backup, so they're safe to take while the app is running.
 
 See [[Data Storage]] for exact file locations and schema details.
+
+## Syncing across computers (desktop)
+
+*(added in v2.2.0)*
+
+If you run SnipVault on more than one computer, you can keep them in sync through a small **self-hosted server**. Each app still keeps its own local library and works offline; syncing reconciles them so new prompts, edits, and deletions flow between machines.
+
+- **Set it up** — in **Settings → Sync server**, enter the server URL and access token and click **Test & save**. The app verifies the server and runs a first sync. (On a brand-new machine you can instead pick **Connect to a sync server** on the first-run screen.)
+- **Sync** — it runs automatically on startup, and you can trigger it any time with **Sync now** in Settings.
+- **Stop** — **Remove server** in Settings returns you to a purely local library, unchanged.
+
+When the same prompt was edited on two machines, the **most recently edited** version wins. Deleting a prompt removes it everywhere on the next sync. Keep your machines' clocks roughly in sync, and sync often if you edit offline on more than one machine at once.
+
+Setting up the server itself (Docker or bare Node) is covered in **[[Syncing]]**.
 
 ## Updating the app (desktop)
 

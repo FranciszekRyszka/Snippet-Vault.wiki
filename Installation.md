@@ -56,6 +56,10 @@ Then open http://localhost:3000. Data is stored in `./data/snippets.db`.
 
 For development mode with hot reload, see **[[Development Setup]]**.
 
+## Sync server (self-hosting) *(v2.2.0)*
+
+To share one library across several computers, you can run SnipVault as a small server on your network and point each desktop app at it. The same web app doubles as the sync server (there's a ready-made `Dockerfile` / `docker-compose.yml`, and a prebuilt image on GHCR). Setup and the desktop connection steps are in **[[Syncing]]**.
+
 ## Where is my data?
 
 Your snippets never leave your machine. See **[[Data Storage]]** for exact locations per platform and how to back them up.

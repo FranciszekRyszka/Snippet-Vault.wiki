@@ -12,6 +12,7 @@
 | --- | --- |
 | **[[Installation]]** | Download and install the desktop app; run the web app |
 | **[[User Guide]]** | Using the app — snippets, tags, search, themes |
+| **[[Syncing]]** | Keep one library in sync across computers via a self-hosted server |
 | **[[Development Setup]]** | Prerequisites and running the project locally |
 | **[[Building and Packaging]]** | Building the web app and desktop installers |
 | **[[Architecture]]** | How the dual web/desktop design works, project structure |
@@ -38,7 +39,8 @@
 - 🗂️ **Grid or list view** and a **full-screen detail view** for each prompt
 - 📊 **Library stats** — total prompts, languages, and tags at a glance
 - 🌗 Light / dark theme (follows your system by default)
-- ⚡ Fast local **SQLite** storage — no account, no cloud, fully offline
+- ⚡ Fast local **SQLite** storage — no account, works fully offline
+- 🔁 **Optional two-way sync** across your computers via a **self-hosted server** you control — incremental, offline-capable, with deletes that propagate *(desktop, v2.2.0; see [[Syncing]])*
 - 🗄️ **Pick your database location** on first launch (or point to an existing one) and **back it up** anytime *(desktop)*
 - 🔄 **Built-in auto-update** that installs new versions in place without touching your database *(desktop)*
 - 🖥️ One codebase, two runtimes: a Next.js web server **or** a native Tauri desktop app

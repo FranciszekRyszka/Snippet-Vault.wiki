@@ -5,6 +5,7 @@
 **Using SnipVault**
 - [[Installation]]
 - [[User Guide]]
+- [[Syncing]]
 
 **Development**
 - [[Development Setup]]

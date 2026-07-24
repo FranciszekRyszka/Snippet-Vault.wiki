@@ -43,11 +43,14 @@ CREATE TABLE IF NOT EXISTS snippets (
     model        TEXT NOT NULL DEFAULT '',     -- model/target metadata (added in v2.0.0)
     copy_count   INTEGER NOT NULL DEFAULT 0,   -- times copied (added in v2.0.0)
     last_used_at TEXT,                         -- last copied, UTC; NULL if never (added in v2.0.0)
+    uuid         TEXT,                          -- stable cross-machine id for sync (added in v2.2.0)
+    deleted      INTEGER NOT NULL DEFAULT 0,   -- 0/1 soft-delete tombstone (added in v2.2.0)
     created_at   TEXT DEFAULT (datetime('now')),
     updated_at   TEXT DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_snippets_language   ON snippets(language);
 CREATE INDEX IF NOT EXISTS idx_snippets_created_at ON snippets(created_at);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_snippets_uuid ON snippets(uuid); -- (added in v2.2.0)
 ```
 
 ### Field notes
@@ -56,13 +59,17 @@ CREATE INDEX IF NOT EXISTS idx_snippets_created_at ON snippets(created_at);
 - **`favorite`** is an integer `0`/`1` pin flag exposed to the frontend as a boolean. Pinned snippets sort to the top (`ORDER BY favorite DESC, created_at DESC`).
 - **`model`** is free-text model/target metadata (empty string if unset); it's included in *All Fields* search.
 - **`copy_count` / `last_used_at`** track usage: copying a prompt increments the count and stamps the time. They're set by the copy endpoint/command, not by create/update.
-- **`created_at` / `updated_at`** are `TEXT` timestamps in `YYYY-MM-DD HH:MM:SS` (UTC). `updated_at` is refreshed on every update.
+- **`created_at` / `updated_at`** are `TEXT` timestamps in `YYYY-MM-DD HH:MM:SS` (UTC). `updated_at` is refreshed on every update, and it's the clock sync uses for "newest edit wins".
+- **`uuid`** *(v2.2.0)* is a stable identifier assigned on create, so the same snippet is recognised across machines during [[Syncing]]. It's unique; rows created before v2.2.0 are backfilled with one on upgrade.
+- **`deleted`** *(v2.2.0)* is a `0`/`1` **soft-delete tombstone**. Deleting a snippet sets `deleted = 1` (and bumps `updated_at`) instead of removing the row — so the deletion can propagate on the next sync. Tombstoned rows are hidden from every read (`WHERE deleted = 0`) and don't appear in the app. Undo-after-delete simply clears the flag.
 - Tags are normalized to **lowercase**, trimmed, de-duplicated, and capped at **20** per snippet.
 - **`title`** is limited to 255 characters; `language` must be one of the recognized values (see [[API and Commands]]).
 
 ## Migrations
 
-The schema is created idempotently (`CREATE TABLE IF NOT EXISTS …`) on startup by both backends. Columns added after the initial schema are applied on startup with a guarded `ALTER TABLE … ADD COLUMN` that is ignored if the column already exists — this is how the **`favorite`** column (v1.5.0) and the **`model`**, **`copy_count`**, and **`last_used_at`** columns (v2.0.0) are added to databases created by earlier versions, so existing `snippets.db` files upgrade automatically with no data loss.
+The schema is created idempotently (`CREATE TABLE IF NOT EXISTS …`) on startup by both backends. Columns added after the initial schema are applied on startup with a guarded `ALTER TABLE … ADD COLUMN` that is ignored if the column already exists — this is how the **`favorite`** column (v1.5.0), the **`model`**, **`copy_count`**, and **`last_used_at`** columns (v2.0.0), and the **`uuid`** / **`deleted`** columns (v2.2.0) are added to databases created by earlier versions, so existing `snippets.db` files upgrade automatically with no data loss.
+
+The v2.2.0 migration also **backfills a `uuid`** for every existing row and then creates the unique index (SQLite can't add a `UNIQUE` column with a single `ALTER`, so it's added nullable, filled, then indexed). This upgrade is one-way: once a database has been opened by v2.2.0 it shouldn't be reopened by an older build.
 
 The `scripts/` folder also contains the historical SQL migrations for reference:
 

@@ -7,6 +7,7 @@ The frontend calls one of two backends depending on runtime (see [[Architecture]
 ```ts
 type Snippet = {
   id: number;
+  uuid: string;             // stable cross-machine id for sync (added in v2.2.0)
   title: string;
   description: string;
   code: string;
@@ -60,9 +61,10 @@ Base path: `/api/snippets`
 | `POST` | `/api/snippets/restore` | a full `Snippet` | `201` + `Snippet` |
 | `DELETE` | `/api/snippets/:id` | — | `{ success: true }` (or `404`) |
 
-- `PATCH` is a partial update used to pin/unpin a snippet *(added in v1.5.0)*.
+- `PATCH` is a partial update used to pin/unpin a snippet *(added in v1.5.0)*. Since v2.2.0 it also bumps `updated_at`, so a pin change wins during sync.
 - `POST /:id/copy` records a copy — it bumps `copy_count` and stamps `last_used_at` *(added in v2.0.0)*.
-- `POST /restore` re-inserts a full snippet, preserving its `favorite`, `model`, `copy_count`, `last_used_at`, and timestamps (a new `id` is assigned). It backs undo-after-delete *(added in v2.0.0)*.
+- `POST /restore` restores a snippet for undo-after-delete *(added in v2.0.0)*. Since v2.2.0, when the row still exists (soft-deleted) it **clears the tombstone by `uuid`** — keeping the same id/uuid — and only re-inserts if the row is genuinely gone.
+- `DELETE` is a **soft delete** since v2.2.0: it sets `deleted = 1` and bumps `updated_at` rather than removing the row, so the deletion propagates on the next sync. The row stays in the database, hidden from every read.
 
 ### `GET` query parameters
 
@@ -94,6 +96,22 @@ curl -X POST http://localhost:3000/api/snippets \
 ```
 
 Error responses use `{ "error": "…" }` with `400` (validation), `404` (not found), or `500`.
+
+### Sync & health endpoints *(added in v2.2.0)*
+
+These back the self-hosted [[Syncing]] feature. When `SNIPVAULT_TOKEN` is set on the server, **every** `/api` request must carry `Authorization: Bearer <token>` — enforced by [`proxy.ts`](https://github.com/FranciszekRyszka/Snippet-Vault/blob/main/proxy.ts); requests without it get `401`.
+
+| Method | Path | Body | Returns |
+| --- | --- | --- | --- |
+| `GET` | `/api/health` | — | `{ ok: true, count }` — the connection test |
+| `POST` | `/api/sync` | `{ records: SyncRecord[] }` | `{ records: SyncRecord[], applied }` |
+
+A `SyncRecord` is a `Snippet` without `id`, plus a `deleted: boolean` flag (keyed by `uuid`, tombstones included). `POST /api/sync` merges each incoming record into the server by `uuid` — **newest `updated_at` wins**, tombstones respected — then returns the server's full merged set so the client can apply the same rule locally. One round trip reconciles both directions. See [[Syncing]] for the model.
+
+```bash
+# Connection test
+curl -H "Authorization: Bearer $TOKEN" http://192.168.1.50:3000/api/health
+```
 
 ---
 
@@ -135,6 +153,20 @@ These back the first-run setup and backup features (see [[User Guide]] and [[Dat
 | `backup_database` | `destination: string` | `string` (dest) | Write a consistent copy via SQLite's online backup API |
 
 The chosen database path is persisted to a `config.json` in the app data folder and reopened on the next launch. Data commands (`get_snippets`, etc.) return an error until a database has been initialized.
+
+### Sync commands (desktop only) *(added in v2.2.0)*
+
+These drive [[Syncing]]. The snippet CRUD above always runs against the **local** database; these commands read/write local sync state and store the server config. The frontend's `syncNow()` ([`lib/tauri-api.ts`](https://github.com/FranciszekRyszka/Snippet-Vault/blob/main/lib/tauri-api.ts)) reads all local records, POSTs them to the server's `/api/sync` over the Tauri HTTP plugin, and applies the response.
+
+| Command | Arguments | Returns | Purpose |
+| --- | --- | --- | --- |
+| `get_all_for_sync` | — | `SyncRecord[]` | Every local row (tombstones included) to push |
+| `apply_sync_records` | `records: SyncRecord[]` | `number` | Merge the server's records locally (newest wins); returns how many rows changed |
+| `get_remote_config` | — | `{ url, token } \| null` | The saved sync server, if any |
+| `set_remote_config` | `url: string`, `token: string` | — | Save the sync server (URL normalized) |
+| `clear_remote_config` | — | — | Forget the sync server (local library untouched) |
+
+The server config is stored in the same `config.json` under a `remote` key. Requests to the server go through [`@tauri-apps/plugin-http`](https://github.com/FranciszekRyszka/Snippet-Vault/blob/main/src-tauri/capabilities/default.json) (fetch from Rust), which bypasses the webview CSP and server-side CORS.
 
 ---
 

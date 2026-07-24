@@ -33,6 +33,16 @@ gh workflow run release.yml --ref main
 ```
 The workflow publishes the release automatically once all platforms build; there's no manual "un-draft" step.
 
+## Server image (GHCR) *(added in v2.2.0)*
+
+A separate workflow, `.github/workflows/docker-image.yml`, builds and publishes the **sync server** container (the SnipVault web app; see [[Syncing]]) to the GitHub Container Registry at `ghcr.io/franciszekryszka/snippet-vault`.
+
+- It runs on version tags (`v*`) and manual dispatch, using `docker/build-push-action` + `docker/metadata-action`.
+- A real **tag push** mints both `:X.Y.Z` (via `type=semver`) and `:latest`; a `workflow_dispatch` from `main` only updates `:latest`.
+- The image name is lowercased (registries require it). **Package visibility is set once in the GitHub web UI** — there's no REST/CLI endpoint for it.
+
+This is independent of the desktop installer build above — a tag push triggers both workflows.
+
 ## Self-hosted: GitLab & Jenkins
 
 Both target three machines, each registered as a runner/agent with a tag/label:

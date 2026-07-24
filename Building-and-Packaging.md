@@ -9,6 +9,12 @@ pnpm start   # serve it
 
 This is a normal Next.js **server** build that includes the `/api/snippets` route handlers and uses `better-sqlite3` for storage.
 
+### As the sync server *(v2.2.0)*
+
+The same web build doubles as the self-hosted **sync server**. The repo ships a multi-stage `Dockerfile` and `docker-compose.yml`; `pnpm serve` (`next start -H 0.0.0.0`) binds all interfaces for LAN access. CI publishes a prebuilt image to GHCR. See **[[Syncing]]** for running it and **[[Continuous Integration]]** for the image workflow.
+
+> Docker build note: the `Dockerfile` must copy `pnpm-workspace.yaml` (it holds the `onlyBuiltDependencies` allowlist) or the `better-sqlite3` native addon won't build under a non-interactive `pnpm install`.
+
 ## Desktop app
 
 ```bash
