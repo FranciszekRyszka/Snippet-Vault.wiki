@@ -13,6 +13,7 @@ full per-version detail, follow the links above.
 
 | Version | Date | Headline changes |
 | --- | --- | --- |
+| **2.3.1** | 2026-07-26 | Header create button now reads **"New Prompt/Snippet"**; **exporting a prompt/snippet shows a download confirmation** toast instead of saving silently. |
 | **2.3.0** | 2026-07-26 | **Entry kind: prompt vs. code snippet.** Mark each entry as a prompt or a code snippet; the ~token estimate is hidden for code, where it isn't meaningful. |
 | **2.2.2** | 2026-07-25 | **Security hardening** of the self-hosted sync server and desktop sync (size/record caps, incoming-record sanitization, stricter production token gate). |
 | **2.2.1** | 2026-07-24 | Sync works with servers on **non-default ports**; several **self-hosting/container fixes** (health check, logging, GHCR-based compose). |
