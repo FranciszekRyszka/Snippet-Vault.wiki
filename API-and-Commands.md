@@ -15,6 +15,7 @@ type Snippet = {
   tags: string[];
   favorite: boolean;        // pinned to the top of the list (added in v1.5.0)
   model: string;            // model/target metadata, "" if unset (added in v2.0.0)
+  kind: "prompt" | "code";  // entry kind, "prompt" default (added in v2.3.0)
   copy_count: number;       // times copied (added in v2.0.0)
   last_used_at: string | null; // last copied, UTC (added in v2.0.0)
   created_at: string;       // "YYYY-MM-DD HH:MM:SS" (UTC)
@@ -32,11 +33,12 @@ type CreateSnippetInput = {
   language: string;
   tags?: string[];
   model?: string;   // added in v2.0.0
+  kind?: "prompt" | "code"; // added in v2.3.0; defaults to "prompt"
 };
 // UpdateSnippetInput has the same shape.
 ```
 
-`copy_count` and `last_used_at` are managed by the backend (via the copy endpoint/command below), not set through create/update.
+`copy_count` and `last_used_at` are managed by the backend (via the copy endpoint/command below), not set through create/update. `kind` is normalized to `"prompt"` for any value other than `"code"`.
 
 ## Validation rules (both backends)
 
@@ -174,7 +176,7 @@ The server config is stored in the same `config.json` under a `remote` key. Requ
 
 *(added in v1.5.0)* Import and export are handled entirely in the frontend and add no backend endpoints or commands:
 
-- **Export** builds a JSON object (`title`, `description`, `code`, `language`, `tags`, `model`) for one snippet and downloads it as a Blob — works identically in the browser and the Tauri webview, so no filesystem plugin is required.
+- **Export** builds a JSON object (`title`, `description`, `code`, `language`, `tags`, `model`, `kind`) for one snippet and downloads it as a Blob — works identically in the browser and the Tauri webview, so no filesystem plugin is required. (`kind` was added in v2.3.0; files exported by older versions import as `"prompt"`.)
 - **Import** reads the chosen JSON file (a single object or an array), and calls the normal **create** path (`POST /api/snippets` or the `create_snippet` command) once per valid entry. So imported prompts go through the same validation as any other new prompt.
 
 ---

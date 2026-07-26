@@ -1,6 +1,7 @@
 ### SnipVault Wiki
 
 - [[Home]]
+- [[Changelog]]
 
 **Using SnipVault**
 - [[Installation]]

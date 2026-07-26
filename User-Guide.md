@@ -8,13 +8,27 @@ How to use SnipVault day to day. The interface is identical in the web and deskt
 2. Fill in the form:
    | Field | Required | Notes |
    | --- | --- | --- |
+   | **Type** | ✅ | *(v2.3.0)* **Prompt** or **Code snippet** — defaults to Prompt; see [Prompt vs. code snippet](#prompt-vs-code-snippet) below |
    | **Title** | ✅ | Up to 255 characters |
    | **Description** | — | A short one-line summary |
    | **Language** | ✅ | Pick from 35 languages; drives syntax highlighting |
    | **Model / target** | — | *(v2.0.0)* Which model or tool the prompt is for; see [Model metadata](#model--target-metadata) below |
    | **Tags** | — | Up to 20; see [Tags](#tags) below |
-   | **Prompt / Code** | ✅ | The snippet body itself; a live character & token count is shown above it |
+   | **Prompt / Code** | ✅ | The entry body itself; a live character (and, for prompts, token) count is shown above it |
 3. Click **Save**.
+
+## Prompt vs. code snippet
+
+*(added in v2.3.0)*
+
+At the top of the form, choose whether the entry is a **Prompt** or a **Code snippet**. New entries default to **Prompt**, and you can switch an existing entry's type by editing it.
+
+The type is a light-touch distinction that keeps the UI honest:
+
+- **Token estimate** — shown only for prompts. For a code snippet the "~tokens" figure is meaningless, so it's hidden everywhere (form, card, and detail); the character (and, in detail, word) counts still show. See [Token & character count](#token--character-count).
+- **Labelling** — the form's heading and buttons read "Prompt" or "Snippet" to match, and code snippets carry a small **Code** badge on the card and in the detail view. Prompts, the common case, stay unbadged.
+
+The type is stored per entry and travels with [import/export](#importing--exporting-prompts) and [sync](#syncing-across-computers-desktop). Entries created before v2.3.0 (and any synced from an older app) are treated as **prompts**.
 
 ## Copying a snippet
 
@@ -45,6 +59,8 @@ To help a prompt fit a model's context window, SnipVault shows its size:
 - On each **card** and in the **detail view**, a compact `~N tok` estimate is shown (the detail view also shows characters and words).
 
 The token figure is a rough estimate (about 4 characters per token), not a model-specific tokenizer, so it's labelled with a `~`.
+
+Since **v2.3.0**, the token estimate is shown **only for prompts**. Entries marked as a [code snippet](#prompt-vs-code-snippet) hide it (the count isn't meaningful for code); character and word counts still appear.
 
 ## Usage tracking
 
@@ -83,7 +99,7 @@ Pin state is stored in the database, so it persists across restarts and is share
 
 SnipVault reads and writes a simple JSON format, so you can move prompts between databases or share individual ones.
 
-- **Export a single prompt** — click the **download** icon on a snippet card. It saves a `.json` file containing that prompt's title, description, language, tags, and body.
+- **Export a single prompt** — click the **download** icon on a snippet card. It saves a `.json` file containing that prompt's title, description, language, tags, model, type *(v2.3.0)*, and body.
 - **Import** — click the **import** (upload) button in the header and choose a JSON file. It accepts either:
   - a **single prompt** object (as produced by export), or
   - an **array** of prompt objects.

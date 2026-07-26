@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS snippets (
     tags         TEXT DEFAULT '[]',            -- JSON array of strings
     favorite     INTEGER NOT NULL DEFAULT 0,   -- 0/1 pin flag (added in v1.5.0)
     model        TEXT NOT NULL DEFAULT '',     -- model/target metadata (added in v2.0.0)
+    kind         TEXT NOT NULL DEFAULT 'prompt', -- 'prompt' | 'code' entry kind (added in v2.3.0)
     copy_count   INTEGER NOT NULL DEFAULT 0,   -- times copied (added in v2.0.0)
     last_used_at TEXT,                         -- last copied, UTC; NULL if never (added in v2.0.0)
     uuid         TEXT,                          -- stable cross-machine id for sync (added in v2.2.0)
@@ -58,6 +59,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_snippets_uuid ON snippets(uuid); -- (added
 - **`tags`** is stored as a **JSON-encoded array of strings** (e.g. `["react","hooks"]`), not a separate table. Both backends parse it to/from a real array. Tag filtering uses a `LIKE '%"tag"%'` match against this JSON text.
 - **`favorite`** is an integer `0`/`1` pin flag exposed to the frontend as a boolean. Pinned snippets sort to the top (`ORDER BY favorite DESC, created_at DESC`).
 - **`model`** is free-text model/target metadata (empty string if unset); it's included in *All Fields* search.
+- **`kind`** *(v2.3.0)* is the entry type — `'prompt'` (default) or `'code'`. It governs whether the UI shows the ~token estimate. Any value other than `'code'` is normalized to `'prompt'` on write, and rows created before v2.3.0 default to `'prompt'`.
 - **`copy_count` / `last_used_at`** track usage: copying a prompt increments the count and stamps the time. They're set by the copy endpoint/command, not by create/update.
 - **`created_at` / `updated_at`** are `TEXT` timestamps in `YYYY-MM-DD HH:MM:SS` (UTC). `updated_at` is refreshed on every update, and it's the clock sync uses for "newest edit wins".
 - **`uuid`** *(v2.2.0)* is a stable identifier assigned on create, so the same snippet is recognised across machines during [[Syncing]]. It's unique; rows created before v2.2.0 are backfilled with one on upgrade.
@@ -67,7 +69,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_snippets_uuid ON snippets(uuid); -- (added
 
 ## Migrations
 
-The schema is created idempotently (`CREATE TABLE IF NOT EXISTS …`) on startup by both backends. Columns added after the initial schema are applied on startup with a guarded `ALTER TABLE … ADD COLUMN` that is ignored if the column already exists — this is how the **`favorite`** column (v1.5.0), the **`model`**, **`copy_count`**, and **`last_used_at`** columns (v2.0.0), and the **`uuid`** / **`deleted`** columns (v2.2.0) are added to databases created by earlier versions, so existing `snippets.db` files upgrade automatically with no data loss.
+The schema is created idempotently (`CREATE TABLE IF NOT EXISTS …`) on startup by both backends. Columns added after the initial schema are applied on startup with a guarded `ALTER TABLE … ADD COLUMN` that is ignored if the column already exists — this is how the **`favorite`** column (v1.5.0), the **`model`**, **`copy_count`**, and **`last_used_at`** columns (v2.0.0), the **`uuid`** / **`deleted`** columns (v2.2.0), and the **`kind`** column (v2.3.0) are added to databases created by earlier versions, so existing `snippets.db` files upgrade automatically with no data loss. The **`kind`** column's `DEFAULT 'prompt'` fills existing rows automatically, so no backfill pass is needed (unlike `uuid`).
 
 The v2.2.0 migration also **backfills a `uuid`** for every existing row and then creates the unique index (SQLite can't add a `UNIQUE` column with a single `ALTER`, so it's added nullable, filled, then indexed). This upgrade is one-way: once a database has been opened by v2.2.0 it shouldn't be reopened by an older build.
 

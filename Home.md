@@ -10,6 +10,7 @@
 
 | Page | What's inside |
 | --- | --- |
+| **[[Changelog]]** | Major changes by release; links to the full `CHANGELOG.md` |
 | **[[Installation]]** | Download and install the desktop app; run the web app |
 | **[[User Guide]]** | Using the app — snippets, tags, search, themes |
 | **[[Syncing]]** | Keep one library in sync across computers via a self-hosted server |
@@ -27,6 +28,7 @@
 ## What it does
 
 - 📝 Create, edit, and delete snippets/prompts
+- 🧩 **Mark each entry as a prompt or a code snippet** — token estimates show only for prompts *(v2.3.0)*
 - 🎨 Syntax highlighting for 35 languages (via highlight.js)
 - 🏷️ Tag your snippets, with **tag autocomplete** as you type
 - 🔎 Search by title/description, tags, model, or all fields; filter by language, tag, model, or favorites
@@ -57,4 +59,5 @@ See **[[Architecture]]** for how this dual-runtime design works.
 ## Quick links
 
 - **Latest release & installers:** https://github.com/FranciszekRyszka/Snippet-Vault/releases
+- **Changelog:** https://github.com/FranciszekRyszka/Snippet-Vault/blob/main/CHANGELOG.md (or the **[[Changelog]]** page)
 - **Source:** https://github.com/FranciszekRyszka/Snippet-Vault
