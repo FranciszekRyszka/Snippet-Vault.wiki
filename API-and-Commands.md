@@ -76,8 +76,9 @@ Base path: `/api/snippets`
 | `searchMode` | `all` (default), `title`, `tags` | Which fields `search` applies to |
 | `language` | a language value | Filter to one language |
 | `tag` | a tag | Filter to snippets containing that tag |
+| `deleted` | `1` | **Trash**: return only soft-deleted rows, newest-deleted first — ignores the other filters *(added in v2.4.0)* |
 
-Results are ordered **pinned first, then newest first** (`favorite DESC, created_at DESC`).
+Results are ordered **pinned first, then newest first** (`favorite DESC, created_at DESC`) — except `deleted=1`, ordered newest-deleted first (`updated_at DESC`).
 
 **Examples**
 
@@ -124,6 +125,7 @@ Invoked from the frontend via `@tauri-apps/api/core`'s `invoke(...)`. Defined in
 | Command | Arguments | Returns |
 | --- | --- | --- |
 | `get_snippets` | `search?`, `language?`, `tag?`, `searchMode?` | `Snippet[]` |
+| `get_deleted` | — | `Snippet[]` (soft-deleted rows for Trash, v2.4.0) |
 | `create_snippet` | `input: CreateSnippetInput` | `Snippet` |
 | `update_snippet` | `id: number`, `input: UpdateSnippetInput` | `Snippet \| null` |
 | `set_favorite` | `id: number`, `favorite: boolean` | `Snippet \| null` |
@@ -131,7 +133,7 @@ Invoked from the frontend via `@tauri-apps/api/core`'s `invoke(...)`. Defined in
 | `restore_snippet` | `snippet: Snippet` | `Snippet` |
 | `delete_snippet` | `id: number` | `boolean` |
 
-`record_copy` and `restore_snippet` *(added in v2.0.0)* are the desktop equivalents of the copy and restore REST endpoints above.
+`record_copy` and `restore_snippet` *(added in v2.0.0)* are the desktop equivalents of the copy and restore REST endpoints above. `get_deleted` *(added in v2.4.0)* returns the soft-deleted rows for the [Trash](https://github.com/FranciszekRyszka/Snippet-Vault/wiki/User-Guide#trash-recently-deleted) view; restoring one reuses `restore_snippet`, which clears the tombstone in place by `uuid`.
 
 ```ts
 import { invoke } from "@tauri-apps/api/core";
@@ -174,10 +176,11 @@ The server config is stored in the same `config.json` under a `remote` key. Requ
 
 ## Import & export
 
-*(added in v1.5.0)* Import and export are handled entirely in the frontend and add no backend endpoints or commands:
+*(single-prompt in v1.5.0; whole-library in v2.4.0)* Import and export live in the frontend (`lib/tauri-api.ts` + the dashboard) and reuse existing backends — no new endpoints or commands beyond those above:
 
-- **Export** builds a JSON object (`title`, `description`, `code`, `language`, `tags`, `model`, `kind`) for one snippet and downloads it as a Blob — works identically in the browser and the Tauri webview, so no filesystem plugin is required. (`kind` was added in v2.3.0; files exported by older versions import as `"prompt"`.)
-- **Import** reads the chosen JSON file (a single object or an array), and calls the normal **create** path (`POST /api/snippets` or the `create_snippet` command) once per valid entry. So imported prompts go through the same validation as any other new prompt.
+- **Single-prompt export** builds a JSON object (`title`, `description`, `code`, `language`, `tags`, `model`, `kind`) and downloads it as a Blob — identical in the browser and the Tauri webview, so no filesystem plugin is needed. **Import** of a single object or array calls the normal **create** path (`POST /api/snippets` / `create_snippet`) once per valid entry, so imported prompts pass the same validation as any new prompt. (`kind` was added in v2.3.0; files exported by older versions import as `"prompt"`.)
+- **Whole-library export** *(v2.4.0)* — `exportLibrary()` maps the library to the `SyncRecord` shape and downloads it as one `snipvault-library-<date>.json`.
+- **Whole-library import** *(v2.4.0)* — `importLibrary()` routes the file's records through the **sync merge** (`apply_sync_records` on desktop, `POST /api/sync` on web), so entries merge by `uuid` — newest `updated_at` wins — instead of duplicating. The dashboard auto-detects a library file (records carrying a `uuid` + timestamps) versus single/array content and picks the right path.
 
 ---
 

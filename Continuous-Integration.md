@@ -43,6 +43,15 @@ A separate workflow, `.github/workflows/docker-image.yml`, builds and publishes 
 
 This is independent of the desktop installer build above — a tag push triggers both workflows.
 
+## Automated tests *(added in v2.4.0)*
+
+`.github/workflows/test.yml` runs the JS/TS test suites on **every push to `main` and every pull request** — separate from the installer builds above, which only run on tags. Two jobs:
+
+- **`unit`** — `vitest` over the pure API validators and the prompt-variable parser in `lib/` (fast; no server or database).
+- **`api`** — builds the server bundle, boots it on a throwaway SQLite database (via the `SNIPVAULT_DB_PATH` override), and runs a dependency-free `node:test` HTTP integration suite against it: the auth gate, CRUD, the newest-wins sync merge, Trash, and library round-trips.
+
+Run both locally with **`pnpm test`** (or `pnpm test:unit` / `pnpm test:api` individually). These complement the Rust tests (`cargo test` in `src-tauri/`) and the dependency **Security audit** workflow (`.github/workflows/audit.yml` — `pnpm audit` + `cargo audit`, which waives build-time-only transitive advisories via `pnpm-workspace.yaml` and still fails on runtime-reachable ones).
+
 ## Self-hosted: GitLab & Jenkins
 
 Both target three machines, each registered as a runner/agent with a tag/label:

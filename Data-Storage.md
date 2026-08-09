@@ -19,6 +19,8 @@ On the **desktop**, the database location is chosen on first launch and can be c
 
 The default comes from the OS local data directory (`dirs::data_local_dir()`) plus a `snipvault/` folder. Both runtimes enable **WAL mode**, so you may also see `snippets.db-wal` and `snippets.db-shm` files alongside the main database.
 
+On the **web app / self-hosted server**, the path defaults to `./data/snippets.db` but can be relocated by setting the **`SNIPVAULT_DB_PATH`** environment variable to a full file path *(added in v2.4.0)* — handy for pointing the Docker container or a bare-Node server at a specific volume (the parent directory is created if missing).
+
 ## Backups
 
 In the desktop app, use **Settings → Back up database** to write a timestamped copy anywhere you choose. Backups use SQLite's online backup API, so they're consistent even while the app is running. To restore, either point the app at the backup file (**Settings → Change database**) or copy it over your active `snippets.db` while the app is closed.

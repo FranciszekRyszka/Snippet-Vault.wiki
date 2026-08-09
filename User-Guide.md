@@ -32,12 +32,33 @@ The type is stored per entry and travels with [import/export](#importing--export
 
 ## Copying a snippet
 
-Hover a snippet card and click the **copy** icon (to the left of edit/delete) to copy the snippet body to your clipboard. The icon briefly turns into a green checkmark to confirm. There's also a copy button inside the code block itself. Each copy is counted — see [Usage tracking](#usage-tracking).
+Hover a snippet card and click the **copy** icon (to the left of edit/delete) to copy the snippet body to your clipboard. The icon briefly turns into a green checkmark to confirm. There's also a copy button inside the code block itself. Each copy is counted — see [Usage tracking](#usage-tracking). If the prompt contains [variables](#prompt-variables), copying opens a fill-in dialog first.
+
+## Prompt variables
+
+*(added in v2.4.0)*
+
+Prompts can contain **`{{placeholders}}`** — for example `Write about {{topic}} in a {{tone}} tone`. When you copy a prompt that has them, a small **fill-in dialog** opens with one field per variable and a live preview; **Copy filled** puts the completed text on your clipboard.
+
+- Prompts **without** variables copy in one click, exactly as before.
+- Variable names can use letters, numbers, dots, and hyphens (`{{user.name}}`, `{{tone-hint}}`); spacing inside the braces is ignored, and a repeated variable is filled everywhere it appears. An empty field just removes its placeholder.
+- **Code snippets keep their literal braces** — `{{ }}` is only treated as a variable for entries marked as a [prompt](#prompt-vs-code-snippet).
+- A small **`{{ }}` badge** (with the count) marks prompts that have variables, and the detail view notes "N variables".
+
+Variables are read from the prompt body at copy time — there's nothing extra to configure or store, and they travel with the prompt through export and sync automatically.
 
 ## Editing & deleting
 
 - **Edit** — click a snippet card's edit action (or **Edit** in the [detail view](#views--detail-view)), change fields, then **Update**.
-- **Delete** *(changed in v2.0.0)* — click delete on a card. The prompt is removed immediately and an **Undo** toast appears at the bottom for a few seconds. Click **Undo** to restore it exactly as it was — its pin state, model, usage count, and original dates are all preserved. If the toast times out, the delete is permanent.
+- **Delete** *(changed in v2.0.0)* — click delete on a card. The prompt is removed immediately and an **Undo** toast appears at the bottom for a few seconds. Click **Undo** to restore it exactly as it was — its pin state, model, usage count, and original dates are all preserved. If the toast times out the prompt leaves your library, but it can still be recovered from the [Trash](#trash-recently-deleted).
+
+## Trash (recently deleted)
+
+*(added in v2.4.0)*
+
+Deletions are kept as recoverable records, and the **Trash** button in the header (the trash-can icon) lists everything you've deleted, most recent first, with how long ago each one went. Click **Restore** on any entry to bring it back exactly as it was — pin state, model, usage count, and dates preserved — and it reappears in your library.
+
+Trash complements the few-second **Undo** toast: Undo is the quick catch right after a delete, while Trash is the safety net for deletions you want back later. Restoring re-syncs as an ordinary update, so bringing an entry back on one machine won't leave a duplicate on another.
 
 ## Model / target metadata
 
@@ -95,18 +116,17 @@ Pin state is stored in the database, so it persists across restarts and is share
 
 ## Importing & exporting prompts
 
-*(added in v1.5.0)*
+*(added in v1.5.0; whole-library export and merge-on-import in v2.4.0)*
 
-SnipVault reads and writes a simple JSON format, so you can move prompts between databases or share individual ones.
+SnipVault reads and writes a simple JSON format, so you can move prompts between databases, back them up, or share individual ones.
 
 - **Export a single prompt** — click the **download** icon on a snippet card. It saves a `.json` file containing that prompt's title, description, language, tags, model, type *(v2.3.0)*, and body.
-- **Import** — click the **import** (upload) button in the header and choose a JSON file. It accepts either:
-  - a **single prompt** object (as produced by export), or
-  - an **array** of prompt objects.
+- **Export the whole library** *(v2.4.0)* — click the **Export library** (download) button in the header to save your entire library as one `snipvault-library-<date>.json` file. A clean backup, and it round-trips losslessly.
+- **Import** — click the **import** (upload) button in the header and choose a JSON file. SnipVault detects what kind of file it is:
+  - a **single prompt** or an **array** of prompts (as produced by single-prompt export) — each valid entry is added as a **new** prompt; entries missing a title or body are skipped, and an unrecognized `language` falls back to **Plain Text**.
+  - a **whole-library export** *(v2.4.0)* — entries are **merged by identity**: re-importing updates existing entries in place (keeping the most recent edit) instead of creating duplicates. That makes import safe to repeat, and ideal for restoring a backup or seeding a new machine.
 
-  Every valid entry is added as a new prompt. Entries missing a title or body are skipped, and an unrecognized `language` falls back to **Plain Text**. A short notice reports how many prompts were imported.
-
-Because export and import use the same shape, a file you export always imports cleanly. Imported prompts are always created as **new** entries (import never overwrites or de-duplicates), so re-importing the same file adds copies.
+A short notice reports the result. Because export and import share the same shape, a file you export always imports cleanly.
 
 ## Keyboard shortcuts
 
@@ -200,6 +220,7 @@ If you run SnipVault on more than one computer, you can keep them in sync throug
 
 - **Set it up** — in **Settings → Sync server**, enter the server URL and access token and click **Test & save**. The app verifies the server and runs a first sync. (On a brand-new machine you can instead pick **Connect to a sync server** on the first-run screen.)
 - **Sync** — it runs automatically on startup, and you can trigger it any time with **Sync now** in Settings.
+- **See sync status** *(v2.4.0)* — once a server is configured, a small indicator in the header shows when you last synced ("Synced 2m ago"), spins while a sync is running, and shows a **"Sync failed"** state you can hover for the reason. **Click it to sync on demand** — no need to open Settings. The last-synced time is remembered across launches.
 - **Stop** — **Remove server** in Settings returns you to a purely local library, unchanged.
 
 When the same prompt was edited on two machines, the **most recently edited** version wins. Deleting a prompt removes it everywhere on the next sync. Keep your machines' clocks roughly in sync, and sync often if you edit offline on more than one machine at once.
