@@ -117,7 +117,7 @@ The **insights** panel (chart icon in the header) summarizes your library: total
 
 *(added in v2.4.0)*
 
-Deletions are kept as recoverable records, and the **Trash** button in the header (the trash-can icon) lists everything you've deleted, most recent first, with how long ago each one went. Click **Restore** on any entry to bring it back exactly as it was — pin state, model, usage count, and dates preserved — and it reappears in your library.
+Deletions are kept as recoverable records, and **Settings → Library → Trash** *(in the header before v2.15.1)* lists everything you've deleted, most recent first, with how long ago each one went. Click **Restore** on any entry to bring it back exactly as it was — pin state, model, usage count, and dates preserved — and it reappears in your library.
 
 Trash complements the few-second **Undo** toast: Undo is the quick catch right after a delete, while Trash is the safety net for deletions you want back later. Restoring re-syncs as an ordinary update, so bringing an entry back on one machine won't leave a duplicate on another.
 
@@ -189,8 +189,8 @@ Pin state is stored in the database, so it persists across restarts and is share
 SnipVault reads and writes a simple JSON format, so you can move prompts between databases, back them up, or share individual ones.
 
 - **Export a single prompt** — click the **download** icon on a snippet card. It saves a `.json` file containing that prompt's title, description, language, tags, model, type *(v2.3.0)*, and body.
-- **Export the whole library** *(v2.4.0)* — click the **Export library** (download) button in the header to save your entire library as one `snipvault-library-<date>.json` file. A clean backup, and it round-trips losslessly.
-- **Import** — click the **import** (upload) button in the header and choose a JSON file. SnipVault detects what kind of file it is:
+- **Export the whole library** *(v2.4.0)* — use **Settings → Library → Export library** to save your entire library as one `snipvault-library-<date>.json` file. A clean backup, and it round-trips losslessly.
+- **Import** — use **Settings → Library → Import…** and choose a file *(these lived in the header before v2.15.1)*. SnipVault detects what kind of file it is:
   - a **single prompt** or an **array** of prompts (as produced by single-prompt export) — each valid entry is added as a **new** prompt; entries missing a title or body are skipped, and an unrecognized `language` falls back to **Plain Text**.
   - a **whole-library export** *(v2.4.0)* — entries are **merged by identity**: re-importing updates existing entries in place (keeping the most recent edit) instead of creating duplicates. That makes import safe to repeat, and ideal for restoring a backup or seeding a new machine.
 
@@ -271,7 +271,7 @@ The **Views** dropdown saves your current filter combo — search, search mode, 
 
 SnipVault supports **light** and **dark** themes and follows your **system** setting by default. Toggle it from the header. The syntax-highlighting theme adjusts to match.
 
-**Accent themes** *(v2.10.0)* — a palette button in the header switches the app's accent colour (blue, violet, emerald, rose, orange, teal). Your choice is remembered and applied instantly, in both light and dark mode.
+**Accent themes** *(v2.10.0)* — **Settings → Appearance** switches the app's accent colour (blue, violet, emerald, rose, orange, teal) *(a palette button in the header before v2.15.1)*. Your choice is remembered and applied instantly, in both light and dark mode.
 
 ## Syntax highlighting
 
@@ -293,7 +293,7 @@ Your choice is remembered, so you won't be asked again. (If you already had a da
 
 ### Settings
 
-Open **Settings** from the gear icon in the header. There you can:
+Open **Settings** from the gear icon in the header. Since **v2.15.1** Settings also holds a **Library** section (Import, Export library, Trash) and an **Appearance** section (accent colour) — available in the web app too. The desktop-only sections below (database, sync server, backups, updates) appear only in the desktop app:
 
 - **See the current database location.**
 - **Change database…** — switch to a different `snippets.db`. The app reloads to show its contents.
