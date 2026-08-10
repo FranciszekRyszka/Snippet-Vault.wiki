@@ -34,6 +34,21 @@ The type is stored per entry and travels with [import/export](#importing--export
 
 Hover a snippet card and click the **copy** icon (to the left of edit/delete) to copy the snippet body to your clipboard. The icon briefly turns into a green checkmark to confirm. There's also a copy button inside the code block itself. Each copy is counted — see [Usage tracking](#usage-tracking). If the prompt contains [variables](#prompt-variables), copying opens a fill-in dialog first.
 
+## Command palette
+
+*(added in v2.5.0)*
+
+Press **Ctrl / ⌘ + K** to open a quick launcher that fuzzy-searches your whole library by title, tag, language, or model — then copy an entry without opening the full view. Selecting a prompt that has [variables](#prompt-variables) opens the fill-in dialog first, just like copying from a card. Type to filter, **↑ / ↓** to move, **Enter** to copy, **Esc** to close.
+
+## Run in… launcher
+
+*(added in v2.15.0)*
+
+The detail view has a **Run in** menu that copies the prompt and opens it in a chat app so you can paste it in. Built-in targets are **ChatGPT**, **Claude**, **Gemini**, and **AI Studio**, and you can **add your own** (a name + an `http(s)` URL, remembered locally) or remove custom ones.
+
+- If the prompt has [variables](#prompt-variables), the fill-in dialog opens first and the site launches once you copy the completed text.
+- On the **desktop**, the link opens in your real browser (never inside the app window); on the **web** it opens a new tab.
+
 ## Prompt variables
 
 *(added in v2.4.0)*
@@ -47,10 +62,56 @@ Prompts can contain **`{{placeholders}}`** — for example `Write about {{topic}
 
 Variables are read from the prompt body at copy time — there's nothing extra to configure or store, and they travel with the prompt through export and sync automatically.
 
+- **Remembered values** *(v2.5.0)* — the fill-in dialog pre-fills each field with what you entered last time for that prompt, so re-running it is faster. Values are stored locally per prompt (not synced).
+- **Highlighting** *(v2.15.0)* — in the [detail view](#views--detail-view), a prompt's `{{placeholders}}` are visually highlighted in the Raw view so it's obvious what still needs filling.
+
 ## Editing & deleting
 
 - **Edit** — click a snippet card's edit action (or **Edit** in the [detail view](#views--detail-view)), change fields, then **Update**.
 - **Delete** *(changed in v2.0.0)* — click delete on a card. The prompt is removed immediately and an **Undo** toast appears at the bottom for a few seconds. Click **Undo** to restore it exactly as it was — its pin state, model, usage count, and original dates are all preserved. If the toast times out the prompt leaves your library, but it can still be recovered from the [Trash](#trash-recently-deleted).
+- **Duplicate** *(v2.9.0)* — the **Duplicate** action (on each card and in the detail view) forks a prompt into a fresh entry titled "… (copy)" with its own identity and history — a starting point for a variant.
+
+## Prompt history / versioning
+
+*(added in v2.7.0; diff view in v2.8.0)*
+
+Every edit records the previous version, so you can look back and roll forward. The detail view has a **History** section listing past versions with their save time:
+
+- **Expand** a version to preview it, or to see a line-by-line **diff against the current version** *(v2.8.0)* — removed lines in red, added in green, with a compact `+N −M` summary. A **Full text** toggle shows the raw version instead.
+- **Restore** brings a past version back. Restoring is itself an edit, so the current state is captured as a new version first — nothing is lost.
+
+No-op saves don't add history, and the newest ~50 versions per prompt are kept. History is stored **locally in each database and is not synced**, so the newest-wins sync model is unchanged.
+
+## Bulk actions (multi-select)
+
+*(added in v2.14.0)*
+
+Click **Select** (next to Views / Sort) to turn on selection mode, tick the checkbox on any entries, then act on them all from the bottom bar:
+
+- **Pin / Unpin** the selection,
+- set the [kind](#prompt-vs-code-snippet) to **Prompt** or **Code**,
+- **Export** the selection to a single JSON file,
+- **Delete** (a two-step confirm; deleted entries move to [Trash](#trash-recently-deleted)).
+
+**Select all** grabs everything currently visible, and **Esc** leaves selection mode. Bulk kind changes go through the normal edit path, so each still records a version in the entry's [history](#prompt-history--versioning).
+
+## Managing tags
+
+*(added in v2.15.0)*
+
+The **Tags** button (next to Views / Sort) opens a manager listing every tag with its usage count, where you can **rename**, **merge**, or **delete** a tag across the whole library in one step:
+
+- **Rename** a tag to give it a new name everywhere it's used.
+- **Merge** two tags by renaming one to a name the other already has — they collapse into a single, deduped tag.
+- **Delete** a tag to remove it from every entry.
+
+Changes bump each affected entry's timestamp, so they sync like any other edit, on both the desktop and web/server backends.
+
+## Usage insights
+
+*(added in v2.9.0)*
+
+The **insights** panel (chart icon in the header) summarizes your library: total prompts and copies, plus **most used**, **recently used**, and **never used** lists — surfacing the copy counts and last-used times the app already tracks. Click any entry to open it.
 
 ## Trash (recently deleted)
 
@@ -59,6 +120,11 @@ Variables are read from the prompt body at copy time — there's nothing extra t
 Deletions are kept as recoverable records, and the **Trash** button in the header (the trash-can icon) lists everything you've deleted, most recent first, with how long ago each one went. Click **Restore** on any entry to bring it back exactly as it was — pin state, model, usage count, and dates preserved — and it reappears in your library.
 
 Trash complements the few-second **Undo** toast: Undo is the quick catch right after a delete, while Trash is the safety net for deletions you want back later. Restoring re-syncs as an ordinary update, so bringing an entry back on one machine won't leave a duplicate on another.
+
+Since **v2.11.0** the Trash view also has two bulk actions:
+
+- **Restore all** — brings back every deleted entry at once.
+- **Empty trash** (with a confirm) — permanently clears the deleted content. This is **sync-safe**: it blanks each entry's content but keeps the deletion tombstone, so an emptied prompt can't be resurrected by another device on the next sync — and the emptied state propagates too.
 
 ## Model / target metadata
 
@@ -100,7 +166,9 @@ Click the **Favorites** star toggle in the toolbar (next to the language filter)
 *(added in v2.0.0)*
 
 - **Grid / list toggle** — the two buttons at the end of the toolbar switch between the default two-column **grid** (with code previews) and a compact **list** of rows. Your choice is remembered.
-- **Detail view** — click a prompt's **title** (grid) or **row** (list) to open a full-screen view showing the entire prompt, all its metadata (created/updated, copy count, last copied, size), and every action (copy, export, edit, pin, delete). Press **Esc** or click outside to close.
+- **Hover preview** *(v2.12.0)* — in list view, hovering an entry's title shows a quick peek at its description and the start of the body without opening it.
+- **Detail view** — click a prompt's **title** (grid) or **row** (list) to open a full-screen view showing the entire prompt, all its metadata (created/updated, copy count, last copied, size), and every action (copy, [Run in…](#run-in-launcher), duplicate, export, edit, pin, delete, [history](#prompt-history--versioning)). Press **Esc** or click outside to close.
+- **Raw / Preview toggle** *(v2.13.0)* — for prompts, the detail view can render the body as **Markdown** (headings, bold/italic, code, links, lists, quotes) or show it **Raw** (the default, with placeholder highlighting). Code snippets always show highlighted source.
 
 ## Favorites (pinning)
 
@@ -128,6 +196,13 @@ SnipVault reads and writes a simple JSON format, so you can move prompts between
 
 A short notice reports the result. Because export and import share the same shape, a file you export always imports cleanly.
 
+**More ways to move prompts:**
+
+- **Drag-and-drop import** *(v2.9.0)* — drop files anywhere on the window. JSON exports merge as above; `.md` / `.txt` files each become a new prompt (the filename is the title). You can also select **multiple files** at once in the Import picker.
+- **Copy as Markdown** *(v2.9.0)* — in the detail view, copy a prompt as a Markdown heading + body (or a code snippet as a fenced code block), ready to paste into docs, issues, or chat.
+- **Export as Markdown (.md)** *(v2.12.0)* — the detail view's **.md** button downloads the entry as a Markdown file, alongside the JSON export.
+- **Export a selection** *(v2.14.0)* — with [multi-select](#bulk-actions-multi-select) you can export several chosen entries to one JSON file at once.
+
 ## Keyboard shortcuts
 
 *(added in v1.3.0)*
@@ -135,10 +210,13 @@ A short notice reports the result. Because export and import share the same shap
 | Shortcut | Action |
 | --- | --- |
 | **Ctrl / ⌘ + N** | New prompt |
-| **Ctrl / ⌘ + K** or **/** | Focus the search box |
-| **Esc** | Close the open dialog (form, settings, or detail view) |
+| **Ctrl / ⌘ + K** | Open the [command palette](#command-palette) *(v2.5.0)* |
+| **/** | Focus the search box *(v2.5.0)* |
+| **j / k** or **↓ / ↑** | Move the highlight through the grid/list *(v2.12.0)* |
+| **Enter** | Open the highlighted entry *(v2.12.0)* |
+| **Esc** | Close the open dialog (palette, form, settings, or detail view); leave selection mode |
 
-The `/` shortcut is ignored while you're typing in a field, and the creation/search shortcuts are disabled while a dialog is open.
+The navigation and `/` shortcuts are ignored while you're typing in a field, and the creation/search shortcuts are disabled while a dialog is open. (Before v2.5.0, **Ctrl/⌘-K** focused the search box; it now opens the command palette and `/` focuses search.)
 
 ## Library stats
 
@@ -175,14 +253,25 @@ Additional filters:
 - **Favorites only** *(v2.0.0)* — the star toggle limits the list to pinned prompts.
 - **Model filter** *(v2.0.0)* — click a model badge to filter to that model.
 - **Tag cloud** — click any tag chip to filter to snippets with that tag; click again (or **Clear**) to remove the filter.
+- **Kind quick-filter** *(v2.5.0)* — an **All / Prompts / Code** segmented control with live counts narrows the grid to one entry type.
 
 These filters combine, so you can, for example, show only your favorite Python prompts for a given model.
 
-Search is case-insensitive and matches partial text. Results are ordered with **pinned prompts first**, then newest first within each group.
+Search is case-insensitive and matches partial text.
+
+### Sorting *(v2.5.0)*
+
+The **Sort** dropdown reorders the library: **Newest** (default), **Most used** (by copy count), **Recently used** (by last-copied time), or **A–Z**. Pinned prompts always lead every order. The sort is applied by the backend, so it's identical on desktop and web.
+
+### Saved searches (views) *(v2.10.0)*
+
+The **Views** dropdown saves your current filter combo — search, search mode, language, tag, model, kind, favorites, and sort — under a name, so you can re-apply a complex filter in one click. Views are stored locally per install.
 
 ## Themes
 
 SnipVault supports **light** and **dark** themes and follows your **system** setting by default. Toggle it from the header. The syntax-highlighting theme adjusts to match.
+
+**Accent themes** *(v2.10.0)* — a palette button in the header switches the app's accent colour (blue, violet, emerald, rose, orange, teal). Your choice is remembered and applied instantly, in both light and dark mode.
 
 ## Syntax highlighting
 
@@ -210,6 +299,17 @@ Open **Settings** from the gear icon in the header. There you can:
 - **Change database…** — switch to a different `snippets.db`. The app reloads to show its contents.
 - **Back up database…** — save a copy of the current database to a location you choose. The suggested filename is timestamped (e.g. `snippets-backup-20260701-142530.db`). Backups use SQLite's online backup, so they're safe to take while the app is running.
 
+### Whole-database backup & restore *(v2.6.0)*
+
+Beyond the pick-a-location backup above, Settings has a **Backups folder** — a stable, documented location holding timestamped snapshots of your entire database, each written with SQLite's online backup API (a consistent copy even while the app is running, never a torn mid-write file). Point an external backup tool (Databasus, restic, Duplicati, Time Machine, a cloud-sync folder, cron…) straight at that folder.
+
+- **Back up now** — writes a snapshot; the newest are kept and older ones are pruned.
+- **Open folder** — reveals the backups folder in your file manager.
+- **Restore…** — replaces your current library from a chosen backup. The file is validated as a SnipVault database first, so an unrelated or corrupt file can't clobber your data.
+- **Back up on launch** — an opt-in toggle that writes a snapshot automatically on startup (at most once a day).
+
+The self-hosted **server** can be backed up the same way — see the "Backing up the server" section of `docs/self-hosting.md` and the commented `backup` sidecar in `docker-compose.yml`.
+
 See [[Data Storage]] for exact file locations and schema details.
 
 ## Syncing across computers (desktop)
@@ -224,6 +324,8 @@ If you run SnipVault on more than one computer, you can keep them in sync throug
 - **Stop** — **Remove server** in Settings returns you to a purely local library, unchanged.
 
 When the same prompt was edited on two machines, the **most recently edited** version wins. Deleting a prompt removes it everywhere on the next sync. Keep your machines' clocks roughly in sync, and sync often if you edit offline on more than one machine at once.
+
+Since **v2.6.0**, the sync server's access token is stored in your operating system's **secure credential store** (Windows Credential Manager / macOS Keychain / Linux Secret Service) rather than in plaintext in `config.json` — an existing plaintext token is migrated automatically on first launch. If no secure store is available (e.g. a headless Linux box), it falls back to the config file so sync keeps working.
 
 Setting up the server itself (Docker or bare Node) is covered in **[[Syncing]]**.
 

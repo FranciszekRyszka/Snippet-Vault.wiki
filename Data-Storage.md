@@ -25,6 +25,8 @@ On the **web app / self-hosted server**, the path defaults to `./data/snippets.d
 
 In the desktop app, use **Settings → Back up database** to write a timestamped copy anywhere you choose. Backups use SQLite's online backup API, so they're consistent even while the app is running. To restore, either point the app at the backup file (**Settings → Change database**) or copy it over your active `snippets.db` while the app is closed.
 
+Since **v2.6.0** there's also a managed **Backups folder** (`<app_dir>/backups/`) holding rotating, timestamped snapshots (`snipvault-YYYYMMDD-HHMMSS.db`), with **Back up now**, **Open folder**, a validated one-click **Restore…**, and an opt-in **back-up-on-launch** (at most once a day). See the [User Guide](https://github.com/FranciszekRyszka/Snippet-Vault/wiki/User-Guide#whole-database-backup--restore-v260). On the **server**, back up the file at `SNIPVAULT_DB_PATH` (or the Docker volume) with a consistent `.backup` / `VACUUM INTO` — see `docs/self-hosting.md`.
+
 ## Manual copy
 
 Aside from the in-app backup above, you can copy the `snippets.db` file (and, to be safe, the `-wal`/`-shm` siblings) while the app is closed. Restoring is just putting the file back at the same path.
@@ -56,6 +58,23 @@ CREATE INDEX IF NOT EXISTS idx_snippets_created_at ON snippets(created_at);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_snippets_uuid ON snippets(uuid); -- (added in v2.2.0)
 ```
 
+### The `snippet_revisions` table *(v2.7.0)*
+
+Prompt [history](https://github.com/FranciszekRyszka/Snippet-Vault/wiki/User-Guide#prompt-history--versioning) is an append-only table, separate from `snippets`:
+
+```sql
+CREATE TABLE IF NOT EXISTS snippet_revisions (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    snippet_uuid TEXT NOT NULL,   -- links to snippets.uuid
+    title TEXT, description TEXT, code TEXT, language TEXT,
+    tags TEXT, model TEXT, kind TEXT,
+    saved_at     TEXT             -- the updated_at this version carried while live
+);
+CREATE INDEX IF NOT EXISTS idx_revisions_uuid ON snippet_revisions(snippet_uuid, id);
+```
+
+Each content-changing `update_snippet` first writes the *pre-edit* row here (no-op saves are skipped), and the newest ~50 per `snippet_uuid` are kept (older ones pruned in the same transaction). Restoring a version writes it back through the normal update path — which itself captures the then-current state — so nothing is lost. This table is **local to each database and is not part of sync** (no `SyncRecord` shape, no protocol change), keeping the newest-wins model untouched.
+
 ### Field notes
 
 - **`tags`** is stored as a **JSON-encoded array of strings** (e.g. `["react","hooks"]`), not a separate table. Both backends parse it to/from a real array. Tag filtering uses a `LIKE '%"tag"%'` match against this JSON text.
@@ -72,6 +91,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_snippets_uuid ON snippets(uuid); -- (added
 ## Migrations
 
 The schema is created idempotently (`CREATE TABLE IF NOT EXISTS …`) on startup by both backends. Columns added after the initial schema are applied on startup with a guarded `ALTER TABLE … ADD COLUMN` that is ignored if the column already exists — this is how the **`favorite`** column (v1.5.0), the **`model`**, **`copy_count`**, and **`last_used_at`** columns (v2.0.0), the **`uuid`** / **`deleted`** columns (v2.2.0), and the **`kind`** column (v2.3.0) are added to databases created by earlier versions, so existing `snippets.db` files upgrade automatically with no data loss. The **`kind`** column's `DEFAULT 'prompt'` fills existing rows automatically, so no backfill pass is needed (unlike `uuid`).
+
+The **`snippet_revisions`** table *(v2.7.0)* is likewise created idempotently on startup by both backends. No `snippets` columns have been added since `kind` (v2.3.0) — features after that (history, backups, tag rewrite, sync-token storage) add a separate table, files, or reuse existing columns rather than changing the `snippets` shape.
 
 The v2.2.0 migration also **backfills a `uuid`** for every existing row and then creates the unique index (SQLite can't add a `UNIQUE` column with a single `ALTER`, so it's added nullable, filled, then indexed). This upgrade is one-way: once a database has been opened by v2.2.0 it shouldn't be reopened by an older build.
 

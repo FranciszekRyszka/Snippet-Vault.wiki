@@ -13,6 +13,17 @@ full per-version detail, follow the links above.
 
 | Version | Date | Headline changes |
 | --- | --- | --- |
+| **2.15.0** | 2026-08-10 | **Global tag manager** — rename, merge, or delete a tag across the whole library in one step; a **"Run in…" launcher** that copies a prompt and opens it in ChatGPT / Claude / Gemini / AI Studio (or a custom target you add); and **live highlighting of `{{placeholders}}`** in the detail view. |
+| **2.14.0** | 2026-08-10 | **Multi-select bulk actions** — a **Select** mode with per-entry checkboxes and a bottom bar to pin/unpin, set kind (prompt/code), export, or delete many entries at once. |
+| **2.13.0** | 2026-08-10 | **Markdown preview for prompts** — a **Raw / Preview** toggle in the detail view that renders a prompt's Markdown (headings, bold/italic, code, links, lists…) with a built-in, safe renderer. |
+| **2.12.0** | 2026-08-10 | **Export as Markdown (.md)**, **keyboard navigation** (j / k / ↑ / ↓ to move a highlight, Enter to open), and a **hover preview** in list view. |
+| **2.11.0** | 2026-08-10 | **Empty Trash** and **Restore all** in the Trash view — emptying is sync-safe (it blanks the content but keeps the deletion tombstone). |
+| **2.10.0** | 2026-08-09 | **Saved searches (views)** — save a filter combo and re-apply it in one click; and **accent themes** (blue, violet, emerald, rose, orange, teal). |
+| **2.9.0** | 2026-08-09 | **Duplicate a prompt**, a **usage insights** panel (most/recently/never used), **drag-and-drop import** (JSON / .md / .txt, multi-file), and **Copy as Markdown**. |
+| **2.8.0** | 2026-08-09 | **Diff view in prompt history** — expand a past version to see a line-by-line diff (`+N −M`) against the current one. |
+| **2.7.0** | 2026-08-09 | **Prompt history (versioning)** — every edit records the previous version; preview and **Restore** from a **History** section. Local to each database (not synced). |
+| **2.6.0** | 2026-08-09 | **Whole-database backup & restore** (desktop) — a stable Backups folder of consistent timestamped snapshots, validated one-click restore, and opt-in backup-on-launch. **Sync token moved to the OS credential store** (Keychain / Credential Manager / Secret Service). |
+| **2.5.0** | 2026-08-09 | **Command palette** (Ctrl/⌘-K) to fuzzy-find and copy any entry; a **kind quick-filter** (All / Prompts / Code); **sort options** (Newest / Most used / Recently used / A–Z); and **remembered last-used variable values**. |
 | **2.4.0** | 2026-08-09 | **Prompt variables** — `{{placeholders}}` you fill in when copying; **whole-library export / import** that merges by entry id (re-import updates instead of duplicating); a **Trash** view to restore deleted entries; a header **sync status indicator** (last-synced time, spinner, retry); and an automated **test suite + CI** (unit + HTTP integration). |
 | **2.3.3** | 2026-08-07 | Download/import confirmations are easier to spot: a **distinct color**, they name **where the file was saved**, and they **stack** (up to three) instead of replacing one another. |
 | **2.3.2** | 2026-08-06 | Download/import confirmation becomes a **rounded popup at the bottom of the screen**; a token-protected sync server now serves a small **status page** at its root instead of a non-functional UI. |
@@ -37,14 +48,21 @@ full per-version detail, follow the links above.
 
 Most of the changes above have a dedicated section in the wiki:
 
-- Prompt vs. code snippet, **prompt variables**, token counts, favorites,
-  **whole-library export / import**, **Trash (restore deleted)**, usage tracking,
-  views, keyboard shortcuts, stats, tags → **[[User Guide]]**
+- Prompt vs. code snippet, **prompt variables** (and remembered values), token
+  counts, favorites, **command palette**, **kind filter & sort**, **saved views**,
+  **prompt history & diff**, **duplicate**, **usage insights**, **Markdown
+  preview**, **"Run in…" launcher**, **bulk actions**, the **tag manager**,
+  **whole-library export / import**, **Markdown / .md export**, **drag-and-drop
+  import**, **Trash (restore / empty)**, **accent themes**, usage tracking, views,
+  keyboard shortcuts, stats, tags → **[[User Guide]]**
 - Two-way sync, the **sync status indicator**, and the self-hosted server →
   **[[Syncing]]**
-- Auto-updater, first-run setup, backups → **[[User Guide]]** (desktop sections)
-- Schema changes (e.g. the `kind`, `uuid`, `deleted` columns) → **[[Data Storage]]**
-- API routes, Tauri commands, and the `Snippet` / `SyncRecord` shapes →
-  **[[API and Commands]]**
+- Auto-updater, first-run setup, **whole-database backup & restore** →
+  **[[User Guide]]** (desktop sections)
+- Schema (e.g. the `kind`, `uuid`, `deleted` columns) and the
+  **`snippet_revisions`** history table → **[[Data Storage]]**
+- API routes (incl. `/api/tags`, `/api/snippets/:id/revisions`,
+  `/api/snippets/purge`), Tauri commands, and the `Snippet` / `SyncRecord` shapes
+  → **[[API and Commands]]**
 - The automated **test suite and CI** (unit + HTTP integration) →
   **[[Continuous Integration]]**

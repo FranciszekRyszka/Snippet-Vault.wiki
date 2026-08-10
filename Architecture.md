@@ -67,7 +67,9 @@ Because Next.js static export (`output: "export"`) can't coexist with `app/api` 
 | Web DB | better-sqlite3 |
 | Desktop DB | rusqlite (+ serde, chrono, dirs, uuid) |
 | Sync transport | `@tauri-apps/plugin-http` (desktop) → server `/api/sync` |
+| Secret storage | `keyring` crate — OS credential store for the sync token *(desktop, v2.6.0)* |
+| External links | `@tauri-apps/plugin-opener` — "Run in…" launcher opens URLs in the system browser *(desktop, v2.15.0)* |
 
 ## Consistency notes
 
-The web and desktop backends implement the **same** query logic (language/tag/search-mode filters, newest-first ordering) and the **same** schema, so data and behavior are portable between them. The `Snippet` shape is mirrored in TypeScript (`lib/tauri-api.ts`, `lib/db.ts`) and Rust (`db.rs`). See **[[Data Storage]]** and **[[API and Commands]]**.
+The web and desktop backends implement the **same** query logic (language/tag/search-mode filters, and the pinned-first sort orders — newest / most-used / recently-used / A–Z, from a shared allow-list) and the **same** schema, so data and behavior are portable between them. The `Snippet` shape is mirrored in TypeScript (`lib/tauri-api.ts`, `lib/db.ts`) and Rust (`db.rs`). See **[[Data Storage]]** and **[[API and Commands]]**.
