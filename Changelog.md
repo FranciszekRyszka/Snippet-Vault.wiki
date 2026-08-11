@@ -13,6 +13,7 @@ full per-version detail, follow the links above.
 
 | Version | Date | Headline changes |
 | --- | --- | --- |
+| **3.0.0** | 2026-08-11 | **Multi-user sync server** — set `SNIPVAULT_TOKENS=alice:tokA,bob:tokB` and each user gets a **private vault** (`data/users/<user>/snippets.db`) keyed by their own token; structurally isolated, desktop app unchanged, single-user servers keep working as before. Plus server **hardening**: an auth **rate-limit** (429 on repeated failed attempts), a richer per-user **`/api/status`** endpoint, and a ready-to-enable **Caddy/HTTPS** compose profile. |
 | **2.15.1** | 2026-08-10 | **UI tidy-up** — **Import**, **Export**, **Trash**, and the **accent-colour** picker moved from the header into **Settings** (new **Library** and **Appearance** sections). Settings is now available in the web app too. No behaviour changes. |
 | **2.15.0** | 2026-08-10 | **Global tag manager** — rename, merge, or delete a tag across the whole library in one step; a **"Run in…" launcher** that copies a prompt and opens it in ChatGPT / Claude / Gemini / AI Studio (or a custom target you add); and **live highlighting of `{{placeholders}}`** in the detail view. |
 | **2.14.0** | 2026-08-10 | **Multi-select bulk actions** — a **Select** mode with per-entry checkboxes and a bottom bar to pin/unpin, set kind (prompt/code), export, or delete many entries at once. |

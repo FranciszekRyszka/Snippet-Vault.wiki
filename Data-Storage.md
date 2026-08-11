@@ -21,6 +21,8 @@ The default comes from the OS local data directory (`dirs::data_local_dir()`) pl
 
 On the **web app / self-hosted server**, the path defaults to `./data/snippets.db` but can be relocated by setting the **`SNIPVAULT_DB_PATH`** environment variable to a full file path *(added in v2.4.0)* — handy for pointing the Docker container or a bare-Node server at a specific volume (the parent directory is created if missing).
 
+Since **v3.0.0**, a **multi-user** server (set via `SNIPVAULT_TOKENS`) stores each user's library in its own file at **`data/users/<user>/snippets.db`** — the same schema, one file per user, so isolation is structural. The default single-user file (`./data/snippets.db` / `SNIPVAULT_DB_PATH`) is unchanged. See [[Syncing]] → *Multiple users*.
+
 ## Backups
 
 In the desktop app, use **Settings → Back up database** to write a timestamped copy anywhere you choose. Backups use SQLite's online backup API, so they're consistent even while the app is running. To restore, either point the app at the backup file (**Settings → Change database**) or copy it over your active `snippets.db` while the app is closed.

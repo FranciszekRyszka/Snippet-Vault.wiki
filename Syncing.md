@@ -41,6 +41,22 @@ It listens on port **3000** and stores its database in the `snipvault-data` volu
 
 Full instructions — a bare Node + systemd alternative, TLS via a reverse proxy, and security notes — are in [**`docs/self-hosting.md`**](https://github.com/FranciszekRyszka/Snippet-Vault/blob/main/docs/self-hosting.md) in the repo.
 
+## Multiple users, private vaults *(added in v3.0.0)*
+
+By default a server is **single-user**: one `SNIPVAULT_TOKEN` guards one shared library. To let several people share the same server while keeping their snippets **private to each of them**, set `SNIPVAULT_TOKENS` instead — a comma-separated list of `user:token` pairs:
+
+```bash
+# in .env — one token per user, e.g. openssl rand -base64 32
+SNIPVAULT_TOKENS=alice:ALICE_TOKEN,bob:BOB_TOKEN
+```
+
+Each user gets their **own** database file at `data/users/<user>/snippets.db`, keyed by their token. Isolation is *structural* — every request is routed to the caller's own file — so one user physically cannot read or sync another's data.
+
+- **Nothing changes in the desktop app** — each person just enters the server URL and **their own** token in **Settings → Sync server**.
+- If both `SNIPVAULT_TOKENS` and `SNIPVAULT_TOKEN` are set, the multi-user list wins.
+- Adding or removing a user is an `.env` edit plus a restart. The `./data` volume already persists every user's file.
+- With several people on one box, **use HTTPS** (see below) and give each user a strong, unique token.
+
 ## Monitoring the server
 
 The `docker-compose.yml` is set up so you can see the server's health and read its logs without extra configuration.
@@ -62,6 +78,8 @@ Details of the check (interval 30s, a 20s start-up grace period, 3 retries):
 - Because `/api/health` sits behind the token gate, the check sends the same `SNIPVAULT_TOKEN` from the container's environment.
 - It uses **Node** (always present in the image) rather than `curl`/`wget`, which the slim runtime image doesn't include.
 
+For richer, per-user monitoring, **v3.0.0** adds a token-gated **`GET /api/status`** that returns the library size, last-write time, and server version (in multi-user mode it reflects the caller's own vault).
+
 ### Logs
 
 The app logs to **stdout** using Docker's `json-file` driver with rotation (`max-size: 10m`, `max-file: 3`), so logs stay bounded and are readable by any Docker log viewer:
@@ -75,9 +93,11 @@ docker compose logs -f snipvault  # same, via compose
 
 ## Access control
 
-Access is protected by a **bearer token** you choose (`SNIPVAULT_TOKEN`). It's required on every `/api` request, checked in constant time by [`proxy.ts`](https://github.com/FranciszekRyszka/Snippet-Vault/blob/main/proxy.ts). **Always set it on a real deployment** — with no token the API is open to anyone who can reach the server.
+Access is protected by a **bearer token** you choose (`SNIPVAULT_TOKEN`, or `SNIPVAULT_TOKENS` for multiple users). A token is required on every `/api` request, checked in **constant time** by [`proxy.ts`](https://github.com/FranciszekRyszka/Snippet-Vault/blob/main/proxy.ts) — and in multi-user mode the whole list is scanned in full so timing can't reveal which token matched. **Always set a token on a real deployment** — with none set, a production server refuses every request rather than exposing the library.
 
-Traffic is plain HTTP, which is fine on a trusted LAN. To expose the server more widely, put a reverse proxy (Caddy, nginx, Traefik) in front to terminate HTTPS and point the app at the `https://` URL.
+Since **v3.0.0**, repeated **failed** auth attempts from one client are **rate-limited** with a `429` (a sliding window keyed by client IP) to blunt brute force on a weak token; valid clients are never throttled (tune via `SNIPVAULT_RATELIMIT_MAX` / `SNIPVAULT_RATELIMIT_WINDOW_MS`).
+
+Traffic is plain HTTP, which is fine on a trusted LAN. To expose the server more widely — or once several users share it — terminate **HTTPS** in front. `docker-compose.yml` ships a ready-to-enable, commented **`caddy`** service (with `Caddyfile.example`) that gets automatic Let's Encrypt certificates; then point the app at the `https://` URL. Details in `docs/self-hosting.md`.
 
 ## Good to know
 
