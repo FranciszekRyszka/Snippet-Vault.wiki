@@ -106,13 +106,24 @@ Notes:
 - **Delete** *(changed in v2.0.0)* — click delete on a card. The prompt is removed immediately and an **Undo** toast appears at the bottom for a few seconds. Click **Undo** to restore it exactly as it was — its pin state, model, usage count, and original dates are all preserved. If the toast times out the prompt leaves your library, but it can still be recovered from the [Trash](#trash-recently-deleted).
 - **Duplicate** *(v2.9.0)* — the **Duplicate** action (on each card and in the detail view) forks a prompt into a fresh entry titled "… (copy)" with its own identity and history — a starting point for a variant.
 
+## Linked prompts
+
+*(added in v3.3.0)*
+
+Reference another prompt by its title with **`[[Its title]]`** in the body — handy for linking a system prompt to its variants, or chaining a series of steps. The [detail view](#views--detail-view) then shows a **Linked prompts** section:
+
+- **Links to** — each `[[title]]` in this prompt, resolved against your library. Click one to open that prompt in place. A title that doesn't match anything is shown as **"not found"** rather than breaking.
+- **Referenced by** — the **backlinks**: the prompts that link to this one.
+
+Like [variables](#prompt-variables), links are read from the body (nothing to store, and they travel through export and sync), and they apply to **prompts only** — a code snippet's `[[ … ]]` (e.g. a bash test) stays literal.
+
 ## Prompt history / versioning
 
 *(added in v2.7.0; diff view in v2.8.0)*
 
 Every edit records the previous version, so you can look back and roll forward. The detail view has a **History** section listing past versions with their save time:
 
-- **Expand** a version to preview it, or to see a line-by-line **diff against the current version** *(v2.8.0)* — removed lines in red, added in green, with a compact `+N −M` summary. A **Full text** toggle shows the raw version instead.
+- **Expand** a version to preview it, or to see a line-by-line **diff** — removed lines in red, added in green, with a compact `+N −M` summary *(v2.8.0)*. A **Full text** toggle shows the raw version instead. A **"vs" picker** *(v3.4.0)* chooses what to diff against: the current version (default) or **any other past version**; the diff always reads chronologically (older → newer).
 - **Restore** brings a past version back. Restoring is itself an edit, so the current state is captured as a new version first — nothing is lost.
 
 No-op saves don't add history, and the newest ~50 versions per prompt are kept. History is stored **locally in each database and is not synced**, so the newest-wins sync model is unchanged.
@@ -125,6 +136,7 @@ Click **Select** (next to Views / Sort) to turn on selection mode, tick the chec
 
 - **Pin / Unpin** the selection,
 - set the [kind](#prompt-vs-code-snippet) to **Prompt** or **Code**,
+- **Tag** *(v3.4.0)* — type a tag once and it's added to every selected entry (normalized, and skipped where already present),
 - **Export** the selection to a single JSON file,
 - **Delete** (a two-step confirm; deleted entries move to [Trash](#trash-recently-deleted)).
 
@@ -147,6 +159,8 @@ Changes bump each affected entry's timestamp, so they sync like any other edit, 
 *(added in v2.9.0)*
 
 The **insights** panel (chart icon in the header) summarizes your library: total prompts and copies, plus **most used**, **recently used**, and **never used** lists — surfacing the copy counts and last-used times the app already tracks. Click any entry to open it.
+
+Since **v3.3.0** the panel also has a **Possible duplicates** section: it groups entries whose content is effectively identical (whitespace-insensitive, so reformatted copies still match) so you can find and tidy up redundant copies — open the ones you don't need and delete them. When everything's unique, it says so.
 
 ## Trash (recently deleted)
 
@@ -224,7 +238,8 @@ Pin state is stored in the database, so it persists across restarts and is share
 SnipVault reads and writes a simple JSON format, so you can move prompts between databases, back them up, or share individual ones.
 
 - **Export a single prompt** — click the **download** icon on a snippet card. It saves a `.json` file containing that prompt's title, description, language, tags, model, type *(v2.3.0)*, and body.
-- **Export the whole library** *(v2.4.0)* — use **Settings → Library → Export library** to save your entire library as one `snipvault-library-<date>.json` file. A clean backup, and it round-trips losslessly.
+- **Export the whole library** *(v2.4.0)* — use **Settings → Library → Export JSON** to save your entire library as one `snipvault-library-<date>.json` file. A clean backup, and it round-trips losslessly.
+- **Export as Markdown** *(v3.4.0)* — **Settings → Library → Export Markdown** writes the whole library as one readable `.md` document: every entry under a heading, with its language and tags, prompts as prose and code snippets as fenced blocks. Great for reading, sharing, or archiving outside the app (it isn't re-importable — that's what the JSON export is for).
 - **Import** — use **Settings → Library → Import…** and choose a file *(these lived in the header before v2.15.1)*. SnipVault detects what kind of file it is:
   - a **single prompt** or an **array** of prompts (as produced by single-prompt export) — each valid entry is added as a **new** prompt; entries missing a title or body are skipped, and an unrecognized `language` falls back to **Plain Text**.
   - a **whole-library export** *(v2.4.0)* — entries are **merged by identity**: re-importing updates existing entries in place (keeping the most recent edit) instead of creating duplicates. That makes import safe to repeat, and ideal for restoring a backup or seeding a new machine.
@@ -329,7 +344,7 @@ Your choice is remembered, so you won't be asked again. (If you already had a da
 
 ### Settings
 
-Open **Settings** from the gear icon in the header. Since **v2.15.1** Settings also holds a **Library** section (Import, Export library, Trash) and an **Appearance** section (accent colour) — available in the web app too. The desktop-only sections below (database, sync server, backups, updates) appear only in the desktop app:
+Open **Settings** from the gear icon in the header. Since **v2.15.1** Settings also holds a **Library** section (Import, Export JSON / Markdown, Trash) and an **Appearance** section (accent colour) — available in the web app too. The desktop-only sections below (database, sync server, backups, updates) appear only in the desktop app:
 
 - **See the current database location.**
 - **Change database…** — switch to a different `snippets.db`. The app reloads to show its contents.
@@ -356,6 +371,7 @@ If you run SnipVault on more than one computer, you can keep them in sync throug
 
 - **Set it up** — in **Settings → Sync server**, enter the server URL and access token and click **Test & save**. The app verifies the server and runs a first sync. (On a brand-new machine you can instead pick **Connect to a sync server** on the first-run screen.)
 - **Sync** — it runs automatically on startup, and you can trigger it any time with **Sync now** in Settings.
+- **Background auto-sync** *(v3.4.0)* — in **Settings → Sync server**, pick an **Auto-sync** interval (off / 5 / 15 / 30 / 60 min) and, while the app is open, it reconciles with the server on that timer too — so your machines stay in sync hands-free. A tick is skipped if a sync is already running, and failures stay quiet (the header indicator reflects them). The interval is remembered per machine.
 - **See sync status** *(v2.4.0)* — once a server is configured, a small indicator in the header shows when you last synced ("Synced 2m ago"), spins while a sync is running, and shows a **"Sync failed"** state you can hover for the reason. **Click it to sync on demand** — no need to open Settings. The last-synced time is remembered across launches.
 - **Stop** — **Remove server** in Settings returns you to a purely local library, unchanged.
 
