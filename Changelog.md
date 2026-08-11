@@ -13,6 +13,7 @@ full per-version detail, follow the links above.
 
 | Version | Date | Headline changes |
 | --- | --- | --- |
+| **3.1.0** | 2026-08-11 | **Tray quick-capture (desktop)** — SnipVault now lives in the system tray and answers a **global hotkey** (default **Ctrl/⌘+Shift+V**) that pops up a small always-on-top window from anywhere: **Capture** (paste/type → save) or **Find & copy** (fuzzy-search → clipboard). Closing the pop-up hides it; the tray menu offers Quick capture / Open / Quit. Configure or disable it in **Settings → Quick capture**. Desktop-only; web app and sync unaffected. |
 | **3.0.1** | 2026-08-11 | **nginx and Traefik reverse-proxy examples** for HTTPS, alongside the existing Caddy option — pick whichever proxy you prefer. Commented, ready-to-enable services in `docker-compose.yml` plus a new `nginx.example.conf`, all documented in `docs/self-hosting.md`. |
 | **3.0.0** | 2026-08-11 | **Multi-user sync server** — set `SNIPVAULT_TOKENS=alice:tokA,bob:tokB` and each user gets a **private vault** (`data/users/<user>/snippets.db`) keyed by their own token; structurally isolated, desktop app unchanged, single-user servers keep working as before. Plus server **hardening**: an auth **rate-limit** (429 on repeated failed attempts), a richer per-user **`/api/status`** endpoint, and a ready-to-enable **Caddy/HTTPS** compose profile. |
 | **2.15.1** | 2026-08-10 | **UI tidy-up** — **Import**, **Export**, **Trash**, and the **accent-colour** picker moved from the header into **Settings** (new **Library** and **Appearance** sections). Settings is now available in the web app too. No behaviour changes. |
@@ -56,8 +57,8 @@ Most of the changes above have a dedicated section in the wiki:
   **prompt history & diff**, **duplicate**, **usage insights**, **Markdown
   preview**, **"Run in…" launcher**, **bulk actions**, the **tag manager**,
   **whole-library export / import**, **Markdown / .md export**, **drag-and-drop
-  import**, **Trash (restore / empty)**, **accent themes**, usage tracking, views,
-  keyboard shortcuts, stats, tags → **[[User Guide]]**
+  import**, **Trash (restore / empty)**, **accent themes**, **tray quick-capture**,
+  usage tracking, views, keyboard shortcuts, stats, tags → **[[User Guide]]**
 - Two-way sync, the **sync status indicator**, and the self-hosted server →
   **[[Syncing]]**
 - Auto-updater, first-run setup, **whole-database backup & restore** →

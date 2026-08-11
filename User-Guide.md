@@ -40,6 +40,21 @@ Hover a snippet card and click the **copy** icon (to the left of edit/delete) to
 
 Press **Ctrl / ⌘ + K** to open a quick launcher that fuzzy-searches your whole library by title, tag, language, or model — then copy an entry without opening the full view. Selecting a prompt that has [variables](#prompt-variables) opens the fill-in dialog first, just like copying from a card. Type to filter, **↑ / ↓** to move, **Enter** to copy, **Esc** to close.
 
+## Quick capture (tray + global hotkey) — desktop
+
+*(added in v3.1.0)*
+
+On the desktop, SnipVault lives in the **system tray** and answers a **global hotkey** — one that works even when the app isn't focused — so you can save or grab a prompt without switching windows. Press the hotkey (default **Ctrl / ⌘ + Shift + V**) and a small, always-on-top pop-up appears with two tabs:
+
+- **Capture** — paste or type a prompt and save it straight into your library. Press **⌘ / Ctrl + Enter** to save. If you leave the title blank, the first line becomes the title; a **Prompt / Code** toggle sets the kind.
+- **Find & copy** — fuzzy-search your library and copy an entry to the clipboard. **↑ / ↓** to move, **Enter** to copy.
+
+Press the hotkey again — or **Esc** — to dismiss the pop-up. Closing it just **hides** it (the app keeps running in the tray); it reopens instantly next time. The tray icon's menu offers **Quick capture**, **Open SnipVault**, and **Quit**, and a left-click brings the main window to the front.
+
+Manage it in **Settings → Quick capture**: turn the feature off, or set a different hotkey using accelerator syntax (e.g. `CmdOrCtrl+Shift+V` — `CmdOrCtrl`, `Shift`, `Alt` plus a key). An invalid or already-taken combination is rejected when you save, so the working hotkey is never lost. Leave the field blank to fall back to the default.
+
+> Quick capture is desktop-only; the web app and the sync model are unaffected. Captured prompts are ordinary entries — they sync like any other.
+
 ## Run in… launcher
 
 *(added in v2.15.0)*
@@ -215,8 +230,9 @@ A short notice reports the result. Because export and import share the same shap
 | **j / k** or **↓ / ↑** | Move the highlight through the grid/list *(v2.12.0)* |
 | **Enter** | Open the highlighted entry *(v2.12.0)* |
 | **Esc** | Close the open dialog (palette, form, settings, or detail view); leave selection mode |
+| **Ctrl / ⌘ + Shift + V** | Open [quick capture](#quick-capture-tray--global-hotkey--desktop) from anywhere *(v3.1.0, desktop; configurable)* |
 
-The navigation and `/` shortcuts are ignored while you're typing in a field, and the creation/search shortcuts are disabled while a dialog is open. (Before v2.5.0, **Ctrl/⌘-K** focused the search box; it now opens the command palette and `/` focuses search.)
+The navigation and `/` shortcuts are ignored while you're typing in a field, and the creation/search shortcuts are disabled while a dialog is open. The quick-capture hotkey is **global** — it works even when SnipVault isn't focused — and can be changed or disabled in Settings. (Before v2.5.0, **Ctrl/⌘-K** focused the search box; it now opens the command palette and `/` focuses search.)
 
 ## Library stats
 
