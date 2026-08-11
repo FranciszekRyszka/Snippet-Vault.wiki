@@ -80,6 +80,26 @@ Variables are read from the prompt body at copy time — there's nothing extra t
 - **Remembered values** *(v2.5.0)* — the fill-in dialog pre-fills each field with what you entered last time for that prompt, so re-running it is faster. Values are stored locally per prompt (not synced).
 - **Highlighting** *(v2.15.0)* — in the [detail view](#views--detail-view), a prompt's `{{placeholders}}` are visually highlighted in the Raw view so it's obvious what still needs filling.
 
+### Types & defaults *(v3.2.0)*
+
+A placeholder can optionally declare a **type** and a **default value**, right in the prompt body — the fill-in dialog then shows the matching control. Plain `{{name}}` still works exactly as before; this is purely opt-in extra syntax.
+
+| Syntax | In the fill dialog |
+| --- | --- |
+| `{{topic}}` | a text box (unchanged) |
+| `{{topic=AI safety}}` | a text box **pre-filled** with `AI safety` |
+| `{{tone:select(formal,playful,concise)}}` | a **dropdown** of the listed choices |
+| `{{tone:select(formal,playful)=formal}}` | a dropdown with `formal` pre-selected |
+| `{{notes:multiline}}` | a multi-line **text area** |
+| `{{count:number}}` / `{{count:number=3}}` | a **number** field (optionally pre-filled) |
+| `{{when:date}}` | a **date** picker |
+
+Notes:
+
+- The **default** fills the field when you open the dialog (and is used everywhere the variable appears if you leave it blank), so a prompt can ship sensible starting values.
+- An **unknown type** — or a `select` with no options — quietly falls back to a plain text box, so a typo never breaks a prompt.
+- The definition lives in the prompt text, so it **exports and syncs** with the prompt — there's nothing extra to store. The **New/Edit** form shows a short reminder of the syntax under the prompt body.
+
 ## Editing & deleting
 
 - **Edit** — click a snippet card's edit action (or **Edit** in the [detail view](#views--detail-view)), change fields, then **Update**.
