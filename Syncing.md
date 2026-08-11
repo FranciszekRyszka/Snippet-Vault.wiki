@@ -97,7 +97,9 @@ Access is protected by a **bearer token** you choose (`SNIPVAULT_TOKEN`, or `SNI
 
 Since **v3.0.0**, repeated **failed** auth attempts from one client are **rate-limited** with a `429` (a sliding window keyed by client IP) to blunt brute force on a weak token; valid clients are never throttled (tune via `SNIPVAULT_RATELIMIT_MAX` / `SNIPVAULT_RATELIMIT_WINDOW_MS`).
 
-Traffic is plain HTTP, which is fine on a trusted LAN. To expose the server more widely — or once several users share it — terminate **HTTPS** in front. `docker-compose.yml` ships ready-to-enable, commented services for **three** reverse proxies — **Caddy**, **nginx**, and **Traefik** — so you can use whichever you prefer (Caddy and Traefik auto-provision Let's Encrypt certificates; nginx uses certs you supply). Enable one, then point the app at the `https://` URL. Details and setup steps for all three are in `docs/self-hosting.md`.
+**HTTPS is optional.** By default the server runs on plain **HTTP** (port 3000) with **no reverse proxy** — a bare `docker compose up -d` is a fully working sync server, and on a trusted home LAN that's usually all you need. HTTPS is an opt-in extra, not a requirement.
+
+To expose the server more widely — or once several users share it — you can terminate **HTTPS** in front. `docker-compose.yml` ships ready-to-enable, **commented** services for **three** reverse proxies — **Caddy**, **nginx**, and **Traefik** — so you can use whichever you prefer (Caddy and Traefik auto-provision Let's Encrypt certificates; nginx uses certs you supply). They're off unless you uncomment one; enable it, then point the app at the `https://` URL. Details and setup steps for all three are in `docs/self-hosting.md`.
 
 ## Good to know
 
