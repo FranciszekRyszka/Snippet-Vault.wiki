@@ -28,7 +28,17 @@ Repeat on every machine with the same URL and token. To stop syncing, use **Remo
 
 ## Running the server
 
-The server is the SnipVault web app in a container. Quick start with Docker on the host:
+The server is the SnipVault web app in a container.
+
+**One command** *(v3.5.5)* — for a single-user server with a generated token, no checkout needed:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/FranciszekRyszka/Snippet-Vault/main/install.sh | sh
+```
+
+`install.sh` pulls the prebuilt image, generates a strong token, writes a `.env` + `docker-compose.yml` into `./snipvault/`, starts the container, and prints the URL and token to paste into the desktop app. Re-running is safe — it keeps your token and data and just pulls the latest image (that's also how you update). On a **Portainer/Unraid** host, add a Stack with the minimal image-based compose from `docs/self-hosting.md` instead.
+
+**Or with a full checkout** (needed for TLS, multiple users, or building locally):
 
 ```bash
 git clone https://github.com/FranciszekRyszka/Snippet-Vault.git

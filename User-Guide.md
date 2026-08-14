@@ -93,10 +93,13 @@ A placeholder can optionally declare a **type** and a **default value**, right i
 | `{{notes:multiline}}` | a multi-line **text area** |
 | `{{count:number}}` / `{{count:number=3}}` | a **number** field (optionally pre-filled) |
 | `{{when:date}}` | a **date** picker |
+| `{{topic\|what to write about}}` *(v3.5.5)* | a text box with a **hint** shown under it |
+| `{{tone=formal\|how it should read}}` *(v3.5.5)* | a default **and** a hint together |
 
 Notes:
 
 - The **default** fills the field when you open the dialog (and is used everywhere the variable appears if you leave it blank), so a prompt can ship sensible starting values.
+- A **hint** *(v3.5.5)* is any text after a `|`, shown as help under the field so whoever fills it in knows what's expected. Because `|` begins the hint, a default value can't itself contain a `|`.
 - An **unknown type** — or a `select` with no options — quietly falls back to a plain text box, so a typo never breaks a prompt.
 - The definition lives in the prompt text, so it **exports and syncs** with the prompt — there's nothing extra to store. The **New/Edit** form shows a short reminder of the syntax under the prompt body.
 
@@ -105,6 +108,23 @@ Notes:
 - **Edit** — click a snippet card's edit action (or **Edit** in the [detail view](#views--detail-view)), change fields, then **Update**.
 - **Delete** *(changed in v2.0.0)* — click delete on a card. The prompt is removed immediately and an **Undo** toast appears at the bottom for a few seconds. Click **Undo** to restore it exactly as it was — its pin state, model, usage count, and original dates are all preserved. If the toast times out the prompt leaves your library, but it can still be recovered from the [Trash](#trash-recently-deleted).
 - **Duplicate** *(v2.9.0)* — the **Duplicate** action (on each card and in the detail view) forks a prompt into a fresh entry titled "… (copy)" with its own identity and history — a starting point for a variant.
+
+## Per-prompt color
+
+*(added in v3.5.5)*
+
+Give a prompt a **color** from a small palette to make it easy to spot in a big grid — the card shows a colored left accent. Pick a color while creating or editing (a swatch row in the form), or change it in a click from the **color picker** in the [detail view](#views--detail-view) header (the swatch/🎨 button next to the pin). Choose the **✕** swatch for "no color". The color is a visual tag only — it travels through export/import and sync, and changing it never adds a version to the prompt's [history](#prompt-history--versioning).
+
+## Templates
+
+*(added in v3.5.5)*
+
+Turn a prompt you reuse into a **template** and start new prompts from it:
+
+- **Mark one** — tick **Save as a template** in the New/Edit form. Templates carry a **Template** badge in the list and detail view.
+- **Use one** — when you have templates, a **▾ dropdown** appears next to **New Prompt/Snippet**. Pick a template and the editor opens **pre-filled** with its content as a brand-new entry (its own fresh identity and history). The new entry isn't itself a template unless you tick the box.
+
+The flag is stored with the prompt, so your templates are the same on every synced device.
 
 ## Linked prompts
 
@@ -123,7 +143,7 @@ Like [variables](#prompt-variables), links are read from the body (nothing to st
 
 Every edit records the previous version, so you can look back and roll forward. The detail view has a **History** section listing past versions with their save time:
 
-- **Expand** a version to preview it, or to see a line-by-line **diff** — removed lines in red, added in green, with a compact `+N −M` summary *(v2.8.0)*. A **Full text** toggle shows the raw version instead. A **"vs" picker** *(v3.4.0)* chooses what to diff against: the current version (default) or **any other past version**; the diff always reads chronologically (older → newer).
+- **Expand** a version to preview it, or to see a line-by-line **diff** — removed lines in red, added in green, with a compact `+N −M` summary *(v2.8.0)*. Switch between **Diff** (inline), **Split** *(v3.5.5 — the two versions side by side, old on the left and new on the right, edited lines paired on one row), and **Full text** (the raw version). A **"vs" picker** *(v3.4.0)* chooses what to diff against: the current version (default) or **any other past version**; the diff always reads chronologically (older → newer).
 - **Restore** brings a past version back. Restoring is itself an edit, so the current state is captured as a new version first — nothing is lost.
 
 No-op saves don't add history, and the newest ~50 versions per prompt are kept. History is stored **locally in each database and is not synced**, so the newest-wins sync model is unchanged.
@@ -174,6 +194,8 @@ Since **v2.11.0** the Trash view also has two bulk actions:
 
 - **Restore all** — brings back every deleted entry at once.
 - **Empty trash** (with a confirm) — permanently clears the deleted content. This is **sync-safe**: it blanks each entry's content but keeps the deletion tombstone, so an emptied prompt can't be resurrected by another device on the next sync — and the emptied state propagates too.
+
+**Auto-purge** *(v3.5.5, desktop)* — rather than emptying Trash by hand, set a retention window in **Settings → This device → Trash auto-purge** (Off / 7 / 30 / 90 days). On launch, SnipVault clears the content of anything deleted longer ago than that — the same sync-safe blanking as **Empty trash**, just automatic and age-based. It's **Off** by default.
 
 ## Model / target metadata
 
@@ -244,7 +266,7 @@ SnipVault reads and writes a simple JSON format, so you can move prompts between
   - a **single prompt** or an **array** of prompts (as produced by single-prompt export) — each valid entry is added as a **new** prompt; entries missing a title or body are skipped, and an unrecognized `language` falls back to **Plain Text**.
   - a **whole-library export** *(v2.4.0)* — entries are **merged by identity**: re-importing updates existing entries in place (keeping the most recent edit) instead of creating duplicates. That makes import safe to repeat, and ideal for restoring a backup or seeding a new machine.
 
-A short notice reports the result. Because export and import share the same shape, a file you export always imports cleanly.
+A short notice reports the result. Because export and import share the same shape, a file you export always imports cleanly. Since **v3.5.5**, that notice also **flags likely duplicates** — how many imported prompts have the same content as ones already in your library (or as an earlier file in the same batch). Nothing is blocked; it's a nudge to tidy up via [Usage insights → Possible duplicates](#usage-insights).
 
 **More ways to move prompts:**
 
@@ -376,6 +398,8 @@ If you run SnipVault on more than one computer, you can keep them in sync throug
 - **Stop** — **Remove server** in Settings returns you to a purely local library, unchanged.
 
 When the same prompt was edited on two machines, the **most recently edited** version wins. Deleting a prompt removes it everywhere on the next sync. Keep your machines' clocks roughly in sync, and sync often if you edit offline on more than one machine at once.
+
+**Per-device names** *(v3.5.5)* — give each install a name in **Settings → This device** (e.g. "Work laptop"). Prompts that device edits are stamped with the name, and a prompt's [detail view](#views--detail-view) then shows **Last edited on <device>**. The stamp travels through sync, so you can tell which machine last touched a prompt. A device with no name records nothing.
 
 Since **v2.6.0**, the sync server's access token is stored in your operating system's **secure credential store** (Windows Credential Manager / macOS Keychain / Linux Secret Service) rather than in plaintext in `config.json` — an existing plaintext token is migrated automatically on first launch. If no secure store is available (e.g. a headless Linux box), it falls back to the config file so sync keeps working.
 

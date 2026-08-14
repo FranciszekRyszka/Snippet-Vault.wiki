@@ -48,6 +48,9 @@ CREATE TABLE IF NOT EXISTS snippets (
     favorite     INTEGER NOT NULL DEFAULT 0,   -- 0/1 pin flag (added in v1.5.0)
     model        TEXT NOT NULL DEFAULT '',     -- model/target metadata (added in v2.0.0)
     kind         TEXT NOT NULL DEFAULT 'prompt', -- 'prompt' | 'code' entry kind (added in v2.3.0)
+    color        TEXT NOT NULL DEFAULT '',     -- per-prompt color tag, '' = none (added in v3.5.x)
+    template     INTEGER NOT NULL DEFAULT 0,   -- 0/1 reusable-template flag (added in v3.5.x)
+    last_device  TEXT NOT NULL DEFAULT '',     -- name of device that last wrote the row (added in v3.5.x)
     copy_count   INTEGER NOT NULL DEFAULT 0,   -- times copied (added in v2.0.0)
     last_used_at TEXT,                         -- last copied, UTC; NULL if never (added in v2.0.0)
     uuid         TEXT,                          -- stable cross-machine id for sync (added in v2.2.0)
@@ -83,6 +86,9 @@ Each content-changing `update_snippet` first writes the *pre-edit* row here (no-
 - **`favorite`** is an integer `0`/`1` pin flag exposed to the frontend as a boolean. Pinned snippets sort to the top (`ORDER BY favorite DESC, created_at DESC`).
 - **`model`** is free-text model/target metadata (empty string if unset); it's included in *All Fields* search.
 - **`kind`** *(v2.3.0)* is the entry type — `'prompt'` (default) or `'code'`. It governs whether the UI shows the ~token estimate. Any value other than `'code'` is normalized to `'prompt'` on write, and rows created before v2.3.0 default to `'prompt'`.
+- **`color`** *(v3.5.x)* is a per-prompt color tag from a small fixed palette (`red, orange, amber, green, teal, blue, violet, pink`), or `''` for none. Validated to the palette on every write path (anything else becomes `''`). Purely a visual aid — changing it doesn't add a history revision.
+- **`template`** *(v3.5.x)* is a `0`/`1` flag marking a reusable template (offered as a starting point in the New menu). Metadata like `favorite`; not part of history.
+- **`last_device`** *(v3.5.x)* is the friendly name of the device that last wrote the row (`''` = unknown). The desktop app stamps it on create/update/restore from its configured device name; the field is length-capped (64 chars) and travels through sync, where a receiver preserves the **remote** stamp rather than overwriting it. The web app has no device identity, so web writes leave it `''`.
 - **`copy_count` / `last_used_at`** track usage: copying a prompt increments the count and stamps the time. They're set by the copy endpoint/command, not by create/update.
 - **`created_at` / `updated_at`** are `TEXT` timestamps in `YYYY-MM-DD HH:MM:SS` (UTC). `updated_at` is refreshed on every update, and it's the clock sync uses for "newest edit wins".
 - **`uuid`** *(v2.2.0)* is a stable identifier assigned on create, so the same snippet is recognised across machines during [[Syncing]]. It's unique; rows created before v2.2.0 are backfilled with one on upgrade.
@@ -94,7 +100,9 @@ Each content-changing `update_snippet` first writes the *pre-edit* row here (no-
 
 The schema is created idempotently (`CREATE TABLE IF NOT EXISTS …`) on startup by both backends. Columns added after the initial schema are applied on startup with a guarded `ALTER TABLE … ADD COLUMN` that is ignored if the column already exists — this is how the **`favorite`** column (v1.5.0), the **`model`**, **`copy_count`**, and **`last_used_at`** columns (v2.0.0), the **`uuid`** / **`deleted`** columns (v2.2.0), and the **`kind`** column (v2.3.0) are added to databases created by earlier versions, so existing `snippets.db` files upgrade automatically with no data loss. The **`kind`** column's `DEFAULT 'prompt'` fills existing rows automatically, so no backfill pass is needed (unlike `uuid`).
 
-The **`snippet_revisions`** table *(v2.7.0)* is likewise created idempotently on startup by both backends. No `snippets` columns have been added since `kind` (v2.3.0) — features after that (history, backups, tag rewrite, sync-token storage) add a separate table, files, or reuse existing columns rather than changing the `snippets` shape.
+The same guarded-`ALTER` mechanism adds the **`color`**, **`template`**, and **`last_device`** columns *(v3.5.x)*, each with a `DEFAULT` that backfills existing rows (no separate pass). They're **sync-safe** — appended last, carried in the `SyncRecord` shape, and merged newest-wins like every other field — so no protocol bump was needed.
+
+The **`snippet_revisions`** table *(v2.7.0)* is likewise created idempotently on startup by both backends. Its columns are unchanged — `color`/`template`/`last_device` are metadata, not content, so they're deliberately **not** captured in history.
 
 The v2.2.0 migration also **backfills a `uuid`** for every existing row and then creates the unique index (SQLite can't add a `UNIQUE` column with a single `ALTER`, so it's added nullable, filled, then indexed). This upgrade is one-way: once a database has been opened by v2.2.0 it shouldn't be reopened by an older build.
 
