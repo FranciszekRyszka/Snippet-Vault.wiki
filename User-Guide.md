@@ -126,6 +126,18 @@ Turn a prompt you reuse into a **template** and start new prompts from it:
 
 The flag is stored with the prompt, so your templates are the same on every synced device.
 
+## Collections (folders)
+
+*(added in v3.6.0)*
+
+Group your library into **collections** — a lightweight folder for each prompt:
+
+- **File a prompt** — in the New/Edit form, type a **Collection** name (e.g. `Work`, `Marketing`, `Personal`). As you type, it **autocompletes** from the collections you already use, so names stay consistent. Leave it blank for no collection.
+- **Filter by one** — once any prompt has a collection, a **collection dropdown** appears in the toolbar (next to Views / Sort). Pick one to show only that folder; choose **All collections** to clear it. The filter combines with search and the other filters, and can be saved as a [view](#views--detail-view).
+- **See it** — a prompt's [detail view](#views--detail-view) shows its **Collection** in the metadata.
+
+A prompt belongs to **one** collection at a time (unlike [tags](#tags), which are many and cross-cutting). The collection is stored with the prompt, so it's the same on every synced device and travels through [export/import](#importing--exporting-prompts) — it's metadata only, so changing it never adds a version to the prompt's [history](#prompt-history--versioning).
+
 ## Linked prompts
 
 *(added in v3.3.0)*
@@ -265,6 +277,7 @@ SnipVault reads and writes a simple JSON format, so you can move prompts between
 - **Import** — use **Settings → Library → Import…** and choose a file *(these lived in the header before v2.15.1)*. SnipVault detects what kind of file it is:
   - a **single prompt** or an **array** of prompts (as produced by single-prompt export) — each valid entry is added as a **new** prompt; entries missing a title or body are skipped, and an unrecognized `language` falls back to **Plain Text**.
   - a **whole-library export** *(v2.4.0)* — entries are **merged by identity**: re-importing updates existing entries in place (keeping the most recent edit) instead of creating duplicates. That makes import safe to repeat, and ideal for restoring a backup or seeding a new machine.
+  - a **ChatGPT data export** *(v3.6.0)* — the `conversations.json` file from ChatGPT's **Settings → Data controls → Export data**. Each conversation becomes one prompt: its title, and the **first message you sent** as the body (the assistant's replies aren't imported). Every imported prompt is tagged **`chatgpt`** and filed into a **ChatGPT** [collection](#collections-folders), so you can review the whole batch in one place and keep, edit, or delete as you like.
 
 A short notice reports the result. Because export and import share the same shape, a file you export always imports cleanly. Since **v3.5.5**, that notice also **flags likely duplicates** — how many imported prompts have the same content as ones already in your library (or as an earlier file in the same batch). Nothing is blocked; it's a nudge to tidy up via [Usage insights → Possible duplicates](#usage-insights).
 
