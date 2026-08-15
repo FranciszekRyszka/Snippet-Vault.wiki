@@ -11,7 +11,7 @@ SnipVault can keep **one library in sync across several computers** through a sm
 Every snippet has a stable id (a `uuid`) and a last-modified time, so the *same* snippet is recognised across machines. On each sync the app makes a single request that pushes its records and pulls the server's, and both sides converge:
 
 - **Both directions merge.** Snippets that exist on only one side are copied to the other — the result is the **union** of everything.
-- **Newest edit wins.** If the same snippet was changed on two machines, the one with the most recent `updated_at` is kept (the older edit is overwritten).
+- **Newest edit wins.** If the same snippet was changed on two machines, the one with the most recent `updated_at` is kept (the older edit is overwritten). **Since v4.0.0, the overwritten version isn't lost:** it's saved to that prompt's **History**, and after the sync a notice tells you how many prompts were updated from another device — so you can open **History** and recover the earlier text if you need it.
 - **Deletes propagate.** Deleting a snippet marks it as removed (a *tombstone*) rather than erasing it; that flag syncs, so the snippet disappears everywhere and can't be silently resurrected by a machine that still had a copy.
 
 Sync runs automatically **on app startup** (when a server is configured) and on demand via **Settings → Sync now**. Between syncs you keep working against your local copy.
@@ -114,6 +114,6 @@ To expose the server more widely — or once several users share it — you can 
 ## Good to know
 
 - **Keep clocks roughly in sync.** "Newest wins" compares each machine's clock; a badly-wrong clock could let a stale edit win. On a normal LAN this is a non-issue.
-- **Editing the same snippet on two *offline* machines** before they next sync keeps only the most recent version — the other edit is lost. Sync often to avoid surprises.
+- **Editing the same snippet on two *offline* machines** before they next sync keeps the most recent version as the live one; the other edit is preserved in that prompt's **History** *(since v4.0.0)* rather than lost. Sync often to keep things tidy.
 - **First launch of v2.2.0 upgrades the local database in place** (adds the `uuid`/`deleted` columns and backfills). This is automatic and lossless, but it means a v2.2.0 database shouldn't be opened by an older v2.1.0 build afterward.
 - **History:** v2.1.0 shipped a live "remote mode" (the app talked to the server directly, no local copy). v2.2.0 **replaced** it with the local-first two-way sync described here.
