@@ -68,6 +68,7 @@ They use **separate** database files by design (see [[Data Storage]]). The web a
 *(v2.2.0 — see [[Syncing]])*
 
 - **Couldn't reach the server** — the URL is wrong or the server isn't running. Check the host/port and confirm `curl http://<host>:3000/api/health` responds from that machine; make sure nothing (firewall/VPN) is blocking the LAN.
+- **Couldn't reach the server on macOS, but `curl` / the browser work** — macOS **Local Network** privacy is blocking SnipVault (Terminal and your browser have their own grant). Open **System Settings → Privacy & Security → Local Network** and switch **SnipVault** on. Versions before **v4.0.1** didn't declare Local Network access, so newer macOS (macOS 27) could block them without ever asking — update to v4.0.1+ and click **Allow** when prompted. Since v4.0.1 the error message also includes the underlying network error.
 - **Server rejected the token** — the token doesn't match the server's `SNIPVAULT_TOKEN`. Re-enter it in **Settings → Sync server**. (If the server was started with no token set, the API is open and no token is required.)
 
 On the server, check that the container is healthy and read its logs — `docker ps` (look for `(healthy)`), `docker logs -f snipvault`, or a log viewer like Dozzle. See [Monitoring the server](https://github.com/FranciszekRyszka/Snippet-Vault/wiki/Syncing#monitoring-the-server) in [[Syncing]].
