@@ -105,7 +105,7 @@ docker compose logs -f snipvault  # same, via compose
 
 Access is protected by a **bearer token** you choose (`SNIPVAULT_TOKEN`, or `SNIPVAULT_TOKENS` for multiple users). A token is required on every `/api` request, checked in **constant time** by [`proxy.ts`](https://github.com/FranciszekRyszka/Snippet-Vault/blob/main/proxy.ts) — and in multi-user mode the whole list is scanned in full so timing can't reveal which token matched. **Always set a token on a real deployment** — with none set, a production server refuses every request rather than exposing the library.
 
-Since **v3.0.0**, repeated **failed** auth attempts from one client are **rate-limited** with a `429` (a sliding window keyed by client IP) to blunt brute force on a weak token; valid clients are never throttled (tune via `SNIPVAULT_RATELIMIT_MAX` / `SNIPVAULT_RATELIMIT_WINDOW_MS`).
+Since **v3.0.0**, repeated **failed** auth attempts from one client are **rate-limited** with a `429` (a sliding window keyed by client IP — since **v4.1.0** the **last** `X-Forwarded-For` hop, i.e. the address your reverse proxy appends, so a client can't dodge the limit by forging the header) to blunt brute force on a weak token; valid clients are never throttled (tune via `SNIPVAULT_RATELIMIT_MAX` / `SNIPVAULT_RATELIMIT_WINDOW_MS`).
 
 **HTTPS is optional.** By default the server runs on plain **HTTP** (port 3000) with **no reverse proxy** — a bare `docker compose up -d` is a fully working sync server, and on a trusted home LAN that's usually all you need. HTTPS is an opt-in extra, not a requirement.
 
