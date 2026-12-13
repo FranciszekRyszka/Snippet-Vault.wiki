@@ -2,7 +2,7 @@
 
 ## App won't open on macOS ("damaged" / unidentified developer)
 
-The build is unsigned. Right-click the app → **Open**, or run:
+The build isn't signed with an Apple Developer ID, so Gatekeeper doesn't trust it. Right-click the app → **Open**, or run:
 
 ```bash
 xattr -cr /Applications/SnipVault.app
@@ -69,10 +69,19 @@ They use **separate** database files by design (see [[Data Storage]]). The web a
 
 - **Couldn't reach the server** — the URL is wrong or the server isn't running. Check the host/port and confirm `curl http://<host>:3000/api/health` responds from that machine; make sure nothing (firewall/VPN) is blocking the LAN.
 - **Couldn't reach the server on macOS, but `curl` / the browser work** — macOS **Local Network** privacy is blocking SnipVault (Terminal and your browser have their own grant). Open **System Settings → Privacy & Security → Local Network** and switch **SnipVault** on. Versions before **v4.0.1** didn't declare Local Network access, so newer macOS (macOS 27) could block them without ever asking — update to v4.0.1+ and click **Allow** when prompted. Since v4.0.1 the error message also includes the underlying network error.
+- **macOS, from v4.2.0: Open Local Network settings** — when sync fails with `os error 65`, the error in Settings (and in the first-run setup) has a button that opens the right pane; switch **SnipVault** off and on there. Builds so far are only ad-hoc signed, so an update can silently drop the permission ([#29](https://github.com/FranciszekRyszka/Snippet-Vault/issues/29)); signing with a stable certificate, which keeps it across updates, is set up for an upcoming release.
 - **Reading the diagnostic (v4.0.2+)** — the error ends with `DNS … · TCP <ip:port>: … · HTTP: …`. A DNS failure means the app gets a different answer than other apps. `TCP …: No route to host (os error 65)` on macOS means Local Network access is blocked. Toggle SnipVault off and on under **Privacy & Security → Local Network** and restart the Mac. To confirm, launch `/Applications/SnipVault.app/Contents/MacOS/SnipVault` from Terminal, which runs it under Terminal's own Local Network grant. `TCP ok` with an HTTP error points at a proxy, TLS, or the reverse proxy.
 - **Server rejected the token** — the token doesn't match the server's `SNIPVAULT_TOKEN`. Re-enter it in **Settings → Sync server**. (If the server was started with no token set, the API is open and no token is required.)
 
 On the server, check that the container is healthy and read its logs — `docker ps` (look for `(healthy)`), `docker logs -f snipvault`, or a log viewer like Dozzle. See [Monitoring the server](https://github.com/FranciszekRyszka/Snippet-Vault/wiki/Syncing#monitoring-the-server) in [[Syncing]].
+
+## Desktop: "… is encrypted, but its key isn't in this device's keychain"
+
+*(v4.2.0)* The library (or a backup you picked) was encrypted on another device, or the keychain entry was removed. Encrypted libraries open only with the key in the keychain of the device that encrypted them. Open it on that device, or choose another library in the setup dialog. To move prompts between devices, use sync or **Export JSON** instead of copying the encrypted file.
+
+## Desktop build on Windows fails building OpenSSL
+
+*(v4.2.0+)* The desktop app's SQLCipher build compiles OpenSSL, which needs a native Perl on Windows. Install [Strawberry Perl](https://strawberryperl.com/) (`winget install StrawberryPerl.StrawberryPerl`) and, if another Perl comes first on `PATH` (Git's), set `OPENSSL_SRC_PERL=C:\Strawberry\perl\bin\perl.exe`. See `docs/TAURI_BUILD.md`.
 
 ## Sync: a deleted prompt won't stay gone, or an edit reverted
 

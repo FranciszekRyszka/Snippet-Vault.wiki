@@ -10,7 +10,7 @@ Platform prerequisites for the **desktop** build:
 
 | OS | Requirements |
 | --- | --- |
-| **Windows** | [Visual Studio C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) + [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) (preinstalled on Win 10/11) |
+| **Windows** | [Visual Studio C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) + [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) (preinstalled on Win 10/11) + [Strawberry Perl](https://strawberryperl.com/) to build OpenSSL for SQLCipher *(v4.2.0+)* |
 | **macOS** | `xcode-select --install` |
 | **Linux** | `libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev` |
 

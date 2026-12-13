@@ -50,6 +50,7 @@
 - 🔁 **Optional two-way sync** across your computers via a **self-hosted server** you control — incremental, offline-capable, with deletes that propagate *(desktop, v2.2.0; see [[Syncing]])*
 - 🗄️ **Pick your database location** on first launch, and **whole-database backup & restore** with opt-in backup-on-launch *(desktop, v2.6.0)*
 - 🔐 **Sync token stored in your OS credential store** (Keychain / Credential Manager / Secret Service) *(desktop, v2.6.0)*
+- 🔒 **Optional encryption of the local library** (SQLCipher, AES-256) with a key kept in the OS keychain, so there's no password to remember *(desktop, v4.2.0)*
 - 🔄 **Built-in auto-update** that installs new versions in place without touching your database *(desktop)*
 - 🖥️ One codebase, two runtimes: a Next.js web server **or** a native Tauri desktop app
 

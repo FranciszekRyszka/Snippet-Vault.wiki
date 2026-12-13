@@ -406,12 +406,15 @@ The first time you launch the desktop app, a welcome dialog asks where to store 
 
 Your choice is remembered, so you won't be asked again. (If you already had a database from a previous version, it's adopted automatically and you won't see this dialog.)
 
+If the saved library can't be opened at startup (for example an [encrypted library](#encrypting-the-library-v420) on a device that doesn't have its key), the dialog appears again with the reason, so you can pick another library.
+
 ### Settings
 
 Open **Settings** from the gear icon in the header. Since **v2.15.1** Settings also holds a **Library** section (Import, Export JSON / Markdown, Trash) and an **Appearance** section (accent colour) — available in the web app too. The desktop-only sections below (database, sync server, backups, updates) appear only in the desktop app:
 
 - **See the current database location.**
 - **Change database…** — switch to a different `snippets.db`. The app reloads to show its contents.
+- **Encryption** *(v4.2.0)* — encrypt the library file at rest; see [Encrypting the library](#encrypting-the-library-v420).
 - **Back up database…** — save a copy of the current database to a location you choose. The suggested filename is timestamped (e.g. `snippets-backup-20260701-142530.db`). Backups use SQLite's online backup, so they're safe to take while the app is running.
 
 ### Whole-database backup & restore *(v2.6.0)*
@@ -420,8 +423,17 @@ Beyond the pick-a-location backup above, Settings has a **Backups folder** — a
 
 - **Back up now** — writes a snapshot; the newest are kept and older ones are pruned.
 - **Open folder** — reveals the backups folder in your file manager.
-- **Restore…** — replaces your current library from a chosen backup. The file is validated as a SnipVault database first, so an unrelated or corrupt file can't clobber your data.
+- **Restore…** — replaces your current library from a chosen backup. The file is validated as a SnipVault database first, so an unrelated or corrupt file can't clobber your data. Since v4.2.0 the file is picked and the restore confirmed in native dialogs, and a backup restores into an encrypted or plain library either way.
 - **Back up on launch** — an opt-in toggle that writes a snapshot automatically on startup (at most once a day).
+
+### Encrypting the library *(v4.2.0)*
+
+**Settings → Encryption** encrypts the database file with **SQLCipher (AES-256)**. Click **Encrypt library…**, then click again to confirm. The key is 32 random bytes kept in the system keychain (Keychain / Credential Manager / Secret Service), never in `config.json` or the app's UI, so there's no password to remember or type.
+
+- The library is converted in place: SnipVault writes an encrypted copy, checks that it holds the same rows, and only then swaps it in. If anything fails, the original file is kept.
+- **Backups** of an encrypted library (manual, Backups folder, back-up-on-launch) are encrypted with the same key. Backups made **before** you turned encryption on stay unencrypted; delete them if that matters.
+- An encrypted library and its backups open **only on the device whose keychain holds the key**. To move your prompts to another computer, use [sync](#syncing-across-computers-desktop) or **Export JSON**, which stay readable.
+- **Remove encryption…** converts the file back to plain SQLite. The key stays in the keychain, so encrypted backups made earlier can still be restored.
 
 The self-hosted **server** can be backed up the same way — see the "Backing up the server" section of `docs/self-hosting.md` and the commented `backup` sidecar in `docker-compose.yml`.
 

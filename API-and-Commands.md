@@ -180,35 +180,44 @@ These back the first-run setup and backup features (see [[User Guide]] and [[Dat
 
 | Command | Arguments | Returns | Purpose |
 | --- | --- | --- | --- |
-| `get_init_status` | — | `{ initialized: boolean, db_path: string \| null }` | Whether a database is configured (drives first-run setup) |
-| `initialize_new_db` | `path?: string` | `string` (path) | Create a new database (default location if `path` omitted) |
-| `use_existing_db` | `path: string` | `string` (path) | Adopt an existing `snippets.db` |
+| `get_init_status` | — | `{ initialized: boolean, db_path: string \| null, open_error: string \| null }` | Whether a database is open (drives first-run setup); `open_error` says why the saved one couldn't be opened *(v4.2.0)* |
+| `initialize_new_db` | — | `string` (path) | Create a new database at the default location |
+| `create_db_with_dialog` | — | `string \| null` (path) | Pick a location in a native save dialog and create a database there *(v4.2.0)* |
+| `use_existing_db_with_dialog` | — | `string \| null` (path) | Pick an existing `snippets.db` in a native dialog and adopt it *(v4.2.0)* |
 | `get_database_path` | — | `string \| null` | Current database path |
-| `backup_database` | `destination: string` | `string` (dest) | Write a consistent copy via SQLite's online backup API |
+| `backup_database_with_dialog` | `suggestedName: string` | `string \| null` (dest) | Pick a destination in a native save dialog and write a consistent copy *(v4.2.0)* |
 | `get_backups_dir` | — | `string` | The stable Backups folder path *(v2.6.0)* |
 | `backup_to_folder` | `keep: number` | `string` (file) | Snapshot into the Backups folder; prune to the newest `keep` *(v2.6.0)* |
 | `open_backups_dir` | — | — | Reveal the Backups folder in the file manager *(v2.6.0)* |
-| `restore_from_backup` | `path: string` | — | Validate a `.db` is a SnipVault database, then replace the live DB via the online restore API *(v2.6.0)* |
+| `restore_from_backup_with_dialog` | — | `boolean` (restored) | Pick a backup in a native dialog, confirm in a native dialog, validate it, then replace the live DB *(v4.2.0)* |
 | `get_backup_settings` | — | `{ auto_backup, backup_keep }` | Read the backup-on-launch settings *(v2.6.0)* |
 | `set_backup_settings` | `auto_backup: boolean`, `backup_keep: number` | — | Save them *(v2.6.0)* |
+| `get_db_encryption` | — | `{ encrypted: boolean }` | Whether the open library is encrypted *(v4.2.0)* |
+| `set_db_encryption` | `enabled: boolean` | — | Encrypt or decrypt the open library in place (SQLCipher; key in the OS keyring) *(v4.2.0)* |
+| `open_local_network_settings` | — | — | macOS only: open System Settings → Privacy & Security → Local Network (fixed URL) *(v4.2.0)* |
 
 The chosen database path is persisted to a `config.json` in the app data folder and reopened on the next launch. Data commands (`get_snippets`, etc.) return an error until a database has been initialized.
+
+Since **v4.2.0** no command accepts a file path from the webview: the `*_with_dialog` commands open the native dialog from Rust and use only the file picked there. They replace `use_existing_db`, `backup_database` and `restore_from_backup`. Commands are also granted **per window**: the quick-capture window can only search, create and copy snippets.
 
 The **v2.6.0** backup family backs the [whole-database backup & restore](https://github.com/FranciszekRyszka/Snippet-Vault/wiki/User-Guide#whole-database-backup--restore-v260) UI: snapshots are written to a stable `<app_dir>/backups/` folder with the online backup API (consistent even while running) and rotated to the newest N; `restore_from_backup` validates the file (opens read-only, checks the `snippets` table + expected columns) before adopting it, so an unrelated file can't clobber your data. When `auto_backup` is on, a snapshot is written on launch at most once a day.
 
 ### Sync commands (desktop only) *(added in v2.2.0)*
 
-These drive [[Syncing]]. The snippet CRUD above always runs against the **local** database; these commands read/write local sync state and store the server config. The frontend's `syncNow()` ([`lib/tauri-api.ts`](https://github.com/FranciszekRyszka/Snippet-Vault/blob/main/lib/tauri-api.ts)) reads all local records, POSTs them to the server's `/api/sync` over the Tauri HTTP plugin, and applies the response.
+These drive [[Syncing]]. The snippet CRUD above always runs against the **local** database. Since **v4.2.0** the whole sync runs in Rust: `sync_now` reads the local records, POSTs them to the server's `/api/sync` with the token from the OS credential store, and applies the response. The webview only ever sees the server URL.
 
 | Command | Arguments | Returns | Purpose |
 | --- | --- | --- | --- |
-| `get_all_for_sync` | — | `SyncRecord[]` | Every local row (tombstones included) to push |
-| `apply_sync_records` | `records: SyncRecord[]` | `number` | Merge the server's records locally (newest wins); returns how many rows changed |
-| `get_remote_config` | — | `{ url, token } \| null` | The saved sync server, if any |
-| `set_remote_config` | `url: string`, `token: string` | — | Save the sync server (URL normalized) |
+| `get_sync_server` | — | `{ url } \| null` | The saved sync server, if any (never the token) *(v4.2.0)* |
+| `set_sync_server` | `url: string`, `token: string` | — | Check the server with the token (`/api/health`), then save it (URL normalized, token to the keyring) *(v4.2.0)* |
+| `sync_now` | — | `{ applied, conflicts, total }` | Run one two-way sync *(v4.2.0)* |
 | `clear_remote_config` | — | — | Forget the sync server (local library untouched) |
+| `get_all_for_sync` | — | `SyncRecord[]` | Every local row (tombstones included) |
+| `apply_sync_records` | `records: SyncRecord[]` | `{ applied, conflicts }` | Merge records locally (newest wins) |
 
-The server config is stored in the same `config.json` under a `remote` key (the **token** itself lives in the OS credential store since v2.6.0 — see [[Syncing]]). Requests to the server go through [`@tauri-apps/plugin-http`](https://github.com/FranciszekRyszka/Snippet-Vault/blob/main/src-tauri/capabilities/default.json) (fetch from Rust), which bypasses the webview CSP and server-side CORS.
+The server config is stored in the same `config.json` under a `remote` key (the **token** itself lives in the OS credential store since v2.6.0 — see [[Syncing]]). Requests to the server are made by Rust (`tauri-plugin-http`'s `reqwest`), which bypasses the webview CSP and server-side CORS; the webview has no HTTP-plugin access. A server that redirects (e.g. http → https) reports the new address instead of being followed.
+
+The **AI assistant** works the same way: `ai_request` *(v4.2.0)* sends the request from Rust with the key from the keyring, and refuses to send it over plain `http://` to a public host.
 
 The [**"Run in…" launcher**](https://github.com/FranciszekRyszka/Snippet-Vault/wiki/User-Guide#run-in-launcher) *(v2.15.0)* opens external URLs via [`@tauri-apps/plugin-opener`](https://github.com/FranciszekRyszka/Snippet-Vault/blob/main/src-tauri/capabilities/default.json) on the desktop (capability scoped to `http`/`https`), so links open in the system browser; on the web the frontend's `openExternal()` just opens a new tab.
 

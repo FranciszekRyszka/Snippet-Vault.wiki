@@ -14,14 +14,14 @@ Download the installer for your platform from the [**Releases page**](https://gi
 | **macOS (Intel)** | `SnipVault_<version>_x64.dmg` | Intel Macs |
 | **Linux** | `.deb` / `.AppImage` / `.rpm` | Built via self-hosted CI (see [[Continuous Integration]]) |
 
-### ⚠️ Unsigned builds — first-launch warnings
+### ⚠️ First-launch warnings
 
-The published binaries are **not code-signed**, so your OS will warn you the first time you open the app. This is expected; the app is safe to run.
+The published binaries aren't signed with a paid certificate (Windows builds are unsigned, macOS builds aren't signed with an Apple Developer ID), so your OS will warn you the first time you open the app. This is expected; the app is safe to run.
 
 - **Windows** — SmartScreen shows *"Windows protected your PC / unknown publisher."*
   Click **More info → Run anyway**.
 
-- **macOS** — Gatekeeper blocks the app on first launch. Because the build is only ad-hoc signed (not signed with a paid Apple Developer ID), macOS shows either *"SnipVault can't be opened because Apple cannot check it for malicious software"* or — on Apple Silicon especially — the harsher *"SnipVault is damaged and can't be opened."* The app is **not** actually damaged. To open it:
+- **macOS** — Gatekeeper blocks the app on first launch. Because the build isn't signed with a paid Apple Developer ID, macOS shows either *"SnipVault can't be opened because Apple cannot check it for malicious software"* or — on Apple Silicon especially — the harsher *"SnipVault is damaged and can't be opened."* The app is **not** actually damaged. To open it:
 
   1. Open the `.dmg` and drag **SnipVault.app** into your **Applications** folder.
   2. Open **Terminal** and run:
@@ -32,7 +32,11 @@ The published binaries are **not code-signed**, so your OS will warn you the fir
 
   You only need to do this once per install. Note: right-click → **Open** only bypasses the milder *"cannot be checked"* dialog — it does **not** clear the *"damaged"* message, so the Terminal step above is the reliable fix for both.
 
-Signing requires paid certificates (Apple Developer Program; a Windows OV/EV certificate). See [[Continuous Integration]] for where signing would slot into the pipeline.
+Removing these warnings would take paid certificates (Apple Developer Program; a Windows OV/EV certificate). See [[Continuous Integration]] for how the builds are signed.
+
+### macOS: Local Network access for sync
+
+If you sync with a server on your local network, macOS asks for **Local Network** access: click **Allow**, or switch **SnipVault** on under **System Settings → Privacy & Security → Local Network**. Builds up to and including v4.2.0 are only ad-hoc signed, so an update can make macOS silently stop applying the permission; switch SnipVault off and on there after updating. The first version signed with a stable certificate will need this once and then keep the permission across updates. If sync fails with `os error 65`, the error in Settings has an **Open Local Network settings** button (v4.2.0+). See [[Troubleshooting]].
 
 ### First launch
 

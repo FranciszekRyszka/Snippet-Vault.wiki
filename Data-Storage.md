@@ -29,9 +29,18 @@ In the desktop app, use **Settings → Back up database** to write a timestamped
 
 Since **v2.6.0** there's also a managed **Backups folder** (`<app_dir>/backups/`) holding rotating, timestamped snapshots (`snipvault-YYYYMMDD-HHMMSS.db`), with **Back up now**, **Open folder**, a validated one-click **Restore…**, and an opt-in **back-up-on-launch** (at most once a day). See the [User Guide](https://github.com/FranciszekRyszka/Snippet-Vault/wiki/User-Guide#whole-database-backup--restore-v260). On the **server**, back up the file at `SNIPVAULT_DB_PATH` (or the Docker volume) with a consistent `.backup` / `VACUUM INTO` — see `docs/self-hosting.md`.
 
+## Encryption *(desktop, v4.2.0)*
+
+The desktop app can encrypt the library file with **SQLCipher** (AES-256; **Settings → Encryption**, see the [User Guide](https://github.com/FranciszekRyszka/Snippet-Vault/wiki/User-Guide#encrypting-the-library-v420)). The 256-bit key is generated randomly and stored in the OS credential store under the `snipvault` service, account `db-key`; it never appears in `config.json` or the webview.
+
+- An encrypted file has no `SQLite format 3` header, so other SQLite tools can't open it without the key. SnipVault detects this on startup and unlocks the file with the keychain key.
+- Backups of an encrypted library are encrypted with the same key. Restore works across encrypted and plain files in both directions.
+- The desktop app always uses SQLCipher's SQLite (3.54.1), which reads and writes plain databases exactly like regular SQLite, so an unencrypted library is unaffected.
+- The sync server's database is not encrypted by this setting.
+
 ## Manual copy
 
-Aside from the in-app backup above, you can copy the `snippets.db` file (and, to be safe, the `-wal`/`-shm` siblings) while the app is closed. Restoring is just putting the file back at the same path.
+Aside from the in-app backup above, you can copy the `snippets.db` file (and, to be safe, the `-wal`/`-shm` siblings) while the app is closed. Restoring is just putting the file back at the same path. A copy of an encrypted library is only readable on the device that holds its key.
 
 ## Schema
 

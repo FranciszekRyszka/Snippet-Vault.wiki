@@ -21,7 +21,7 @@ SnipVault ships with three CI pipeline definitions. All build the same installer
    - `macos-latest` with `--target x86_64-apple-darwin` → Intel `.dmg`
 3. **`publish`** — un-drafts the release and marks it *latest*.
 
-The build matrix uses `pnpm/action-setup`, **Node 22** (pnpm 11 needs ≥ 22.13), `dtolnay/rust-toolchain`, a Rust cache, then `tauri-apps/tauri-action`. Each build job receives the updater signing secrets (below), so it signs the update artifacts and contributes to a `latest.json` manifest that the in-app updater reads.
+The build matrix uses `pnpm/action-setup`, **Node 26** (v4.2.0+; pnpm 11 needs ≥ 22.13), `dtolnay/rust-toolchain`, a Rust cache, then `tauri-apps/tauri-action`. Each build job receives the updater signing secrets (below), so it signs the update artifacts and contributes to a `latest.json` manifest that the in-app updater reads. On Windows a step points the OpenSSL build (for SQLCipher) at Strawberry Perl.
 
 > **Why create the release first?** If the matrix jobs each let `tauri-action` create the release, they race — GitHub's "find release by tag" lookup ignores drafts, so every parallel job spawns its *own* draft, splitting the installers across releases and leaving each `latest.json` missing the other platforms. Creating one draft up front and passing its `releaseId` to every job makes all platforms land on the same release, so `latest.json` merges correctly. The final `publish` job then un-drafts it — no manual step needed.
 
@@ -43,6 +43,10 @@ A separate workflow, `.github/workflows/docker-image.yml`, builds and publishes 
 
 This is independent of the desktop installer build above — a tag push triggers both workflows.
 
+## Container scan *(added in v4.2.0)*
+
+`.github/workflows/container-scan.yml` builds the server image from the commit (without pushing it), starts it and checks `/api/health`, then scans it with **Trivy**. Only fixable HIGH and CRITICAL findings are reported, as SARIF in the repository's **Security → Code scanning** tab; findings don't fail the job. It runs when `Dockerfile`, `.dockerignore` or the package manifests change, weekly, and on demand. The Trivy action is pinned to a commit SHA.
+
 ## Automated tests *(added in v2.4.0)*
 
 `.github/workflows/test.yml` runs the JS/TS test suites on **every push to `main` and every pull request** — separate from the installer builds above, which only run on tags. Two jobs:
@@ -50,7 +54,7 @@ This is independent of the desktop installer build above — a tag push triggers
 - **`unit`** — `vitest` over the pure API validators and the prompt-variable parser in `lib/` (fast; no server or database).
 - **`api`** — builds the server bundle, boots it on a throwaway SQLite database (via the `SNIPVAULT_DB_PATH` override), and runs a dependency-free `node:test` HTTP integration suite against it: the auth gate, CRUD, the newest-wins sync merge, Trash, and library round-trips.
 
-Run both locally with **`pnpm test`** (or `pnpm test:unit` / `pnpm test:api` individually). These complement the Rust tests (`cargo test` in `src-tauri/`) and the dependency **Security audit** workflow (`.github/workflows/audit.yml` — `pnpm audit` + `cargo audit`, which waives build-time-only transitive advisories via `pnpm-workspace.yaml` and still fails on runtime-reachable ones).
+Run both locally with **`pnpm test`** (or `pnpm test:unit` / `pnpm test:api` individually). These complement the Rust tests (`cargo test` in `src-tauri/`) and the dependency **Security audit** workflow (`.github/workflows/audit.yml` — `pnpm audit` over all npm dependencies and `cargo audit`; since v4.2.0 nothing is waived and any vulnerability fails the job). CodeQL (default setup) scans the JavaScript/TypeScript, Rust and workflow code.
 
 ## Self-hosted: GitLab & Jenkins
 
@@ -80,12 +84,10 @@ Every runner needs **Node ≥ 22** and **Rust** installed, plus its OS's Tauri p
 
 ## Code signing
 
-Published binaries are **unsigned**, so end users see first-launch warnings (see [[Installation]]). To sign:
+- **macOS** — the release workflow signs with a free **self-signed certificate** when the secrets `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD` and `APPLE_SIGNING_IDENTITY` are set; otherwise (or if importing the certificate fails) it falls back to an ad-hoc signature. A stable certificate doesn't remove the Gatekeeper warning (that needs an Apple Developer ID and notarization), but it gives the app a stable identity, so macOS keeps the Local Network permission across updates. Losing the certificate means users must grant the permission again; see `docs/macos-signing.md`.
+- **Windows** — unsigned; SmartScreen warns on first install. Signing would need an OV/EV code-signing certificate.
 
-- **macOS** — an Apple Developer ID certificate + notarization. Tauri supports signing env vars in the build step.
-- **Windows** — an OV/EV code-signing certificate.
-
-Store certificates as CI secrets and wire them into the respective build step. This is optional and only affects the OS trust prompts, not functionality.
+See [[Installation]] for the first-launch steps users follow.
 
 ## Update signing (auto-updater)
 
