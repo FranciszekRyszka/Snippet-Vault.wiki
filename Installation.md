@@ -36,7 +36,7 @@ Removing these warnings would take paid certificates (Apple Developer Program; a
 
 ### macOS: Local Network access for sync
 
-If you sync with a server on your local network, macOS asks for **Local Network** access: click **Allow**, or switch **SnipVault** on under **System Settings → Privacy & Security → Local Network**. Builds up to and including v4.2.0 are only ad-hoc signed, so an update can make macOS silently stop applying the permission; switch SnipVault off and on there after updating. The first version signed with a stable certificate will need this once and then keep the permission across updates. If sync fails with `os error 65`, the error in Settings has an **Open Local Network settings** button (v4.2.0+). See [[Troubleshooting]].
+If you sync with a server on your local network, macOS asks for **Local Network** access: click **Allow**, or switch **SnipVault** on under **System Settings → Privacy & Security → Local Network**. **v4.2.1 is the first version signed with a stable certificate**, so macOS treats it as a new app: after installing it, switch **SnipVault** off and on there once (or click **Allow** when asked). Later updates keep the permission. Up to v4.2.0 builds were only ad-hoc signed, so an update could make macOS silently stop applying the permission. If sync fails with `os error 65`, the error in Settings has an **Open Local Network settings** button (v4.2.0+). See [[Troubleshooting]].
 
 ### First launch
 

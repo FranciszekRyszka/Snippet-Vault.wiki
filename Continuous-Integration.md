@@ -84,7 +84,7 @@ Every runner needs **Node ≥ 22** and **Rust** installed, plus its OS's Tauri p
 
 ## Code signing
 
-- **macOS** — the release workflow signs with a free **self-signed certificate** when the secrets `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD` and `APPLE_SIGNING_IDENTITY` are set; otherwise (or if importing the certificate fails) it falls back to an ad-hoc signature. A stable certificate doesn't remove the Gatekeeper warning (that needs an Apple Developer ID and notarization), but it gives the app a stable identity, so macOS keeps the Local Network permission across updates. Losing the certificate means users must grant the permission again; see `docs/macos-signing.md`.
+- **macOS** — the release workflow signs with a free **self-signed certificate** when the secrets `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD` and `APPLE_SIGNING_IDENTITY` are set; otherwise it falls back to an ad-hoc signature. Since v4.2.1 a failed import fails the macOS build, and a *Verify macOS signature* step checks the built app with `codesign` before the release is published (first signed release: v4.2.1). A stable certificate doesn't remove the Gatekeeper warning (that needs an Apple Developer ID and notarization), but it gives the app a stable identity, so macOS keeps the Local Network permission across updates. Losing the certificate means users must grant the permission again; see `docs/macos-signing.md`.
 - **Windows** — unsigned; SmartScreen warns on first install. Signing would need an OV/EV code-signing certificate.
 
 See [[Installation]] for the first-launch steps users follow.
